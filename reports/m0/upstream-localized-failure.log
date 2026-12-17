@@ -1,0 +1,55 @@
+$ pnpm typecheck && pnpm test && pnpm build
+$ tsc --noEmit
+$ vitest run
+
+ RUN  v4.1.8 <upstream>
+
+ ❯ tests/environment.spec.ts (13 tests | 1 failed) 17131ms
+     × ignores the operator's global and system git configuration, also after DSH drops credential-shaped variables 100ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/environment.spec.ts > agent git configuration > ignores the operator's global and system git configuration, also after DSH drops credential-shaped variables
+AssertionError: expected Error: Command failed: git -C repo commit… { …(6) } to match object { stderr: StringContaining{…} }
+(5 matching properties omitted from actual)
+
+- Expected
++ Received
+
+- {
+-   "stderr": StringContaining "no email was given",
++ Error {
++   "stderr": "作者身份未知
++
++ *** 请告诉我您是谁。
++
++ 运行
++
++   git config --global user.email \"you@example.com\"
++   git config --global user.name \"Your Name\"
++
++ 来设置您账号的默认身份标识。
++ 如果仅在本仓库设置身份标识，则省略 --global 参数。
++
++ 致命错误：未提供邮件地址且自动探测被禁用
++ ",
+  }
+
+ ❯ tests/environment.spec.ts:93:95
+     91|     expect(env).not.toHaveProperty('GIT_AUTHOR_NAME')
+     92|     expect(env).not.toHaveProperty('GIT_COMMITTER_EMAIL')
+     93|     await expect(git('-C', 'repo', 'commit', '--allow-empty', '-q', '-…
+       |                                                                                               ^
+     94|     await git('-C', 'repo', '-c', 'user.name=Alice', '-c', 'user.email…
+     95|     expect(await git('-C', 'repo', 'log', '-1', '--format=%an <%ae> / …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 58 passed (59)
+      Tests  1 failed | 1196 passed (1197)
+   Start at  22:40:27
+   Duration  31.71s (transform 3.57s, setup 0ms, import 10.27s, tests 92.94s, environment 4.83s)
+
+[ELIFECYCLE] Test failed. See above for more details.
+[ELIFECYCLE] Command failed with exit code 1.

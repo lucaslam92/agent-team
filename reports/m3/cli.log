@@ -1,0 +1,6 @@
+{"fixture":"cli-v1","change":{"taskId":"requirements","dependsOn":["integration"],"inputRefs":["integration"]},"error":"PLAN_CYCLE","unchanged":true,"version":1,"remaining":26}
+{"fixture":"cli-v1","change":{"taskId":"client-web","writeSet":["../x"]},"error":"SCOPE_DENIED","unchanged":true,"version":1,"remaining":26}
+{"fixture":"cli-v1","change":{"taskId":"rules","requiredChecks":[]},"error":"CHECK_DOWNGRADE","unchanged":true,"version":1,"remaining":26}
+{"fixture":"cli-v1","change":{"taskId":"integration","dependsOn":["requirements","client-api","client-web","missing"]},"error":"INVALID_REFERENCE","unchanged":true,"version":1,"remaining":26}
+{"fixture":"cli-v1","change":{"taskId":"rules","objective":"stale"},"error":"STALE_PLAN","unchanged":true,"version":1,"remaining":26}
+{"fixture":"cli-v1","restart":"SIGKILL","sameRun":true,"apiReused":true,"runs":8,"phase":"review","projectionMatches":true}

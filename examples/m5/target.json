@@ -1,0 +1,13 @@
+{
+  "id": "api-test",
+  "project": "A",
+  "repo": "api",
+  "file": "same.txt",
+  "environment": "test",
+  "host": "api.example.invalid",
+  "port": 22,
+  "user": "m5test",
+  "credential_ref": "api-test",
+  "timeout_ms": 15000,
+  "operations": ["probe", "service_status", "logs", "health", "verify", "transfer", "deploy", "rollback"]
+}

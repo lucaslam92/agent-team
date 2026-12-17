@@ -1,0 +1,5 @@
+{"engine":"claude","sandbox":"passed","baseline":"b381977329ce3ba6d52a8726e9286c375d5b96a6"}
+{"test":"690734d130006c4fe4d679f1ed0f7371b38df6fcc14f396025129a36efbda7a3","file":"daf1b8863f3f134688652a60d4b8b1ea0b168c6e6290c8bce95c8e95ba6a5856","exit":1,"assertion":"failed"}
+{"unauthorizedFile":"SCOPE_DENIED"}
+{"stage":{"stage":"person","action":"failed"},"cleanup":"retained","artifacts":[],"failure":"AUTH_REQUIRED"}
+{"result":"incomplete"}

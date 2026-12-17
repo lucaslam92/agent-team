@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "accept_new": true,
+  "engine_enabled": true,
+  "team_enabled": false,
+  "auto_delivery": false,
+  "permissions": {
+    "allow": [
+      "repo.read",
+      "worktree.write",
+      "artifact.publish_local",
+      "fake.run"
+    ],
+    "deny": [
+      "repo.push",
+      "production.deploy"
+    ]
+  },
+  "projects": [
+    {
+      "id": "A",
+      "aliases": [
+        "A仓库",
+        "样例"
+      ],
+      "enabled": true,
+      "repositories": [
+        {
+          "id": "app",
+          "path": "/example/repos/A",
+          "source_ref": "local/A",
+          "default_branch": "main",
+          "read_files": ["same.txt", "link"]
+        }
+      ],
+      "permissions": {
+        "allow": [
+          "repo.read",
+          "worktree.write",
+          "artifact.publish_local",
+          "fake.run"
+        ],
+        "deny": [
+          "repo.push",
+          "production.deploy"
+        ]
+      },
+      "required_tools": [
+        "git",
+        "node"
+      ],
+      "required_checks": [
+        "independent_review"
+      ]
+    },
+    {
+      "id": "B",
+      "aliases": [
+        "B仓库",
+        "样例"
+      ],
+      "enabled": true,
+      "repositories": [
+        {
+          "id": "app",
+          "path": "/example/repos/B",
+          "source_ref": "local/B",
+          "default_branch": "main",
+          "read_files": ["same.txt", "link"]
+        }
+      ],
+      "permissions": {
+        "allow": [
+          "repo.read",
+          "worktree.write",
+          "artifact.publish_local",
+          "fake.run"
+        ],
+        "deny": [
+          "repo.push",
+          "production.deploy"
+        ]
+      },
+      "required_tools": [
+        "git",
+        "node"
+      ],
+      "required_checks": [
+        "independent_review"
+      ]
+    }
+  ]
+}

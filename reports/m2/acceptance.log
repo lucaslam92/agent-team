@@ -1,0 +1,31 @@
+$ pnpm build && vitest run apps/host/tests/gateway.spec.ts --reporter=verbose
+$ tsc -p packages/core && tsc -p packages/storage && tsc -p apps/m0 && tsc -p apps/host
+
+ RUN  v4.1.8 <workspace>
+
+ ✓ apps/host/tests/gateway.spec.ts > A09/A10 codex replay archives a scoped proposal and consumes each follow-up once 582ms
+ ✓ apps/host/tests/gateway.spec.ts > A09/A10 claude replay archives a scoped proposal and consumes each follow-up once 549ms
+ ✓ apps/host/tests/gateway.spec.ts > A10 cancels a live group including a child and confirms exit before releasing the lock 907ms
+ ✓ apps/host/tests/gateway.spec.ts > A11 reopens SQLite before handle ingestion, claims the original receipt once and ignores a late replay 549ms
+ ✓ apps/host/tests/gateway.spec.ts > A11 rejects a foreign receipt and keeps the lease if cleanup is unknown 396ms
+ ✓ apps/host/tests/gateway.spec.ts > A11 buffers gaps, accepts identical redelivery and rejects conflicting events 113ms
+ ✓ apps/host/tests/gateway.spec.ts > A12 codex to claude transfers the verified file and pending request to a fresh assignment 806ms
+ ✓ apps/host/tests/gateway.spec.ts > A12 claude to codex transfers the verified file and pending request to a fresh assignment 790ms
+ ✓ apps/host/tests/gateway.spec.ts > A12 disables takeover on an explicit authorization denial 396ms
+ ✓ apps/host/tests/gateway.spec.ts > fails closed on bad 444ms
+ ✓ apps/host/tests/gateway.spec.ts > fails closed on hang 1161ms
+ ✓ apps/host/tests/gateway.spec.ts > fails closed on write 453ms
+ ✓ apps/host/tests/gateway.spec.ts > rejects unsupported cost guarantees and limits turn count and concurrency 946ms
+ ✓ apps/host/tests/gateway.spec.ts > advisory router only sees the request and cannot create tickets or access a workspace 297ms
+ ✓ apps/host/tests/gateway.spec.ts > withdrawn or stale advisory evaluations cannot apply even if a successful answer arrived 245ms
+ ✓ apps/host/tests/gateway.spec.ts > revocation during a turn cancels the writer and prevents archived output 401ms
+ ✓ apps/host/tests/gateway.spec.ts > A11 preserves manual changes during a turn and refuses to overwrite them 399ms
+ ✓ apps/host/tests/gateway.spec.ts > A11 recovers a rename committed before SQLite acknowledgement without rerunning the engine 401ms
+ ✓ apps/host/tests/gateway.spec.ts > A11 SIGKILL after CLI launch recovers the supervised result with no re-execution 429ms
+ ✓ apps/host/tests/gateway.spec.ts > A12 refuses an expanded grant and a modified handoff artifact 595ms
+
+ Test Files  1 passed (1)
+      Tests  20 passed (20)
+   Start at  23:42:59
+   Duration  11.10s (transform 111ms, setup 0ms, import 145ms, tests 10.86s, environment 0ms)
+

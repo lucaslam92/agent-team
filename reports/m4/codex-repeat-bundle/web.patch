@@ -1,0 +1,8 @@
+diff --git a/same.txt b/same.txt
+index 7371f47a6f8bd23a8fa1a8b2a9479cdd76380e54..d20700728002285e956d1de15605f731c7969148 100644
+--- a/same.txt
++++ b/same.txt
+@@ -1 +1 @@
+-B
+\ No newline at end of file
++{"offline":"server"}

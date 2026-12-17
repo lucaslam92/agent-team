@@ -1,0 +1,37 @@
+{
+  "name": "auto-dev-agent",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.7.0",
+  "engines": {
+    "node": "24.22.3"
+  },
+  "scripts": {
+    "verify:core": "node scripts/verify-core.mjs",
+    "build": "tsc -p packages/core && tsc -p packages/storage && tsc -p apps/m0 && tsc -p apps/host",
+    "typecheck": "tsc --noEmit -p tsconfig.tests.json",
+    "test": "pnpm build && vitest run",
+    "check": "pnpm verify:core && pnpm build && pnpm typecheck && vitest run",
+    "probe": "node scripts/probe-engines.mjs",
+    "demo:m0": "pnpm build && node apps/m0/demo.mjs",
+    "host": "node apps/host/dist/bootstrap/main.js",
+    "agentctl": "node apps/cli/agentctl.mjs",
+    "isolation:m2": "pnpm build && node apps/host/isolation.mjs",
+    "cli:m3": "pnpm build && node apps/host/team-cli.mjs",
+    "cli:m4": "pnpm build && node apps/host/team-cli.mjs --delivery",
+    "demo:progress": "pnpm build && node apps/host/knowledge-demo.mjs --progress",
+    "demo:m6": "pnpm build && node apps/host/knowledge-demo.mjs",
+    "demo:m5": "pnpm build && node apps/host/remote-demo.mjs",
+    "demo:m4": "pnpm build && node apps/host/delivery-demo.mjs",
+    "live:m4": "pnpm build && node apps/host/delivery-demo.mjs --live-codex",
+    "demo:m3": "pnpm build && node apps/host/team-demo.mjs",
+    "demo:m2": "pnpm build && vitest run apps/host/tests/gateway.spec.ts --reporter=verbose",
+    "live:m2": "pnpm build && node apps/host/live.mjs",
+    "demo:m1": "pnpm build && node apps/host/demo.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "24.10.1",
+    "typescript": "6.0.3",
+    "vitest": "4.1.8"
+  }
+}

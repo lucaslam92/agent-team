@@ -1,0 +1,13 @@
+{
+  "ticketId": "05440dd68aa9982b03b44d74ce04f7ad",
+  "key": "e58ba061b845f69eab1f21d3f0097493aee772475e591a17ec6f4f07967d5b46",
+  "subjectDigest": "f4f8b1e43f7a6a317ca060f23ae3732bba3e781bfa1152a08e9df98433f314e1",
+  "fingerprint": "14af4e547401f895994cc14b476d5a3a211ce40221bf581520310c7fd27173b2",
+  "artifacts": {
+    "verify.cjs": "54d8c31f4e1e0f5b02a1fda7a585443ac97d39c7352bf283129cbe1759237fee",
+    "input.json": "7423fbf0daf7a5f328b194ce0103f4eb7aba1cfd4978f2104b6e30ea696a5266",
+    "api.patch": "8b4c1e3458d4cc62f56673597f3bbc85d3a32b7816fc9dd9fc07ab2ed5315e48",
+    "web.patch": "4e9042f9094fc027b2d573613a159e4a036f99d596c951e9ed0d04d6fe5a9ae1",
+    "report.json": "d4ac67b6f98cc116427f85993a01ee39c780fadeb5287872fbcd086bfa907e8a"
+  }
+}

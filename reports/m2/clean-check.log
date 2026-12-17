@@ -1,0 +1,51 @@
+v24.22.3 darwin arm64 3.54.1
+11.7.0
+git version 2.39.5 (Apple Git-154)
+Scope: all 5 workspace projects
+✓ Lockfile passes supply-chain policies (verified 31m ago)
+Lockfile is up to date, resolution step is skipped
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Packages: +48
+++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 48, reused 48, downloaded 0, added 48, done
+
+devDependencies:
++ @types/node 24.10.1
++ typescript 6.0.3
++ vitest 4.1.8
+
+Done in 491ms using pnpm v11.7.0
+$ pnpm verify:core && pnpm build && pnpm typecheck && vitest run
+$ node scripts/verify-core.mjs
+8c32a9dc5d72c033816c6a8110b37f40cf94fba4 18 hashes verified, imports confined to core, node:crypto and test-only vitest
+$ tsc -p packages/core && tsc -p packages/storage && tsc -p apps/m0 && tsc -p apps/host
+$ tsc --noEmit -p tsconfig.tests.json
+
+ RUN  v4.1.8 <workspace>
+
+
+ Test Files  8 passed (8)
+      Tests  317 passed (317)
+   Start at  23:43:11
+   Duration  11.85s (transform 1.18s, setup 0ms, import 1.59s, tests 18.68s, environment 1ms)
+
+$ pnpm build && node apps/m0/demo.mjs
+$ tsc -p packages/core && tsc -p packages/storage && tsc -p apps/m0 && tsc -p apps/host
+submitted=10 tickets=1 assignment=pending
+reopened assignment=running
+effects=send,start,deliver,stop outcome=completed
+$ pnpm build && node apps/host/demo.mjs
+$ tsc -p packages/core && tsc -p packages/storage && tsc -p apps/m0 && tsc -p apps/host
+fixture=v1 socket=0600 competing-host=HOST_LOCKED realWrites=false
+A thread=A/app/issue/42 sent=3 same.txt=559aead08264d5795d3909718cdd05abd49572e84fe55590eef31a88a08fdffd
+B thread=B/app/issue/42 sent=3 same.txt=df7e70e5021544f4834bbee64a9e3789febc4be81470df629cad6ddb03320a5c
+cross-attach=SCOPE_DENIED cross-cancel=SCOPE_DENIED stopped-retry=NOT_RETRYABLE
+SIGKILL/restart A=stopped B=running starts=1 pending=2 resumed=第二条,第三条 sent=5
+personal=waiting repositories=0 worktrees=0 summary=汇总随附文本
+alias=needs_clarification clarified=B failure=MISSING_TOOLS retry=running assignments=2
+$ pnpm build && node apps/host/isolation.mjs
+$ tsc -p packages/core && tsc -p packages/storage && tsc -p apps/m0 && tsc -p apps/host
+offline: allowed scratch write, denied outside read/write, denied TCP loopback and process creation
+claude profile: scratch OK, cross-project/SQLite/credential/symlink reads and writes denied, subprocess denied
+codex profile: scratch OK, cross-project/SQLite/credential/symlink reads and writes denied, subprocess denied
+synthetic Codex auth reference read-only

@@ -1,0 +1,5 @@
+{"file":"cli.log","verified":"661fcf9a4a630c2f09a439a1c996c080","subject":"9b7d3d2a495b0368dbb7dc0fd5b42e8ee0e0ee4eb3db9c00061b9bed65104416","readOnly":"032b3a83df1a4226886a9ee477208f89"}
+{"file":"cli.log","source":"1e22818ab5e610af75d33f346e03215819e288ee796db90d8a18924c173f5824","lesson":"de6859cea605b28a75ab3311ef0e8590a19773d04e65e9219203e95b41460ad7","run":"5d8a6695-8cde-4fbb-8407-debd8f9e5e7a","foreignHits":0,"reused":2,"stale":2,"retired":1}
+{"file":"clean-check.log","verified":"fd06b22fa55566d87ceecb9943bc48a0","subject":"78a9045389487ff88714949dd04231fd419e174a4fa676ac5f5271694e7e0652","readOnly":"7db14d1f5965872eecba54d6ead9244c"}
+{"file":"clean-check.log","source":"746d4c4e3321ca8431aae33aecf1fdc7dc17027a5cbf61a70b837685a2b8ec2f","lesson":"5877db073931031b01820790cc889dccbad42a19fd92d30796d7fe1c3b9bb397","run":"aeaf63d4-08d4-4c39-9402-201191dc54e4","foreignHits":0,"reused":2,"stale":2,"retired":1}
+{"ticketId":"74595b4e6bc7503d4840fddd40517fa7","fingerprint":"fb7b7e97764e42e45392ab59c2b151b7bddff64bb1e9dba65ba0d33dec9ce9ca","exits":[1,0],"receipts":1,"lessons":3}

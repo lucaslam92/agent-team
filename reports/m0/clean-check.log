@@ -1,0 +1,72 @@
+Cold workspace, no DSH on PATH, no existing node_modules or dist. Offline pnpm store is populated.
+v24.22.3
+11.7.0
+darwin arm64 SQLite 3.54.1
+Scope: all 4 workspace projects
+✓ Lockfile passes supply-chain policies (verified 5m ago)
+Lockfile is up to date, resolution step is skipped
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Packages: +48
+++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 48, reused 48, downloaded 0, added 48, done
+
+devDependencies:
++ @types/node 24.10.1
++ typescript 6.0.3
++ vitest 4.1.8
+
+Done in 472ms using pnpm v11.7.0
+Legend: production dependency, optional only, dev only
+
+auto-dev-agent <workspace> (PRIVATE)
+│
+│   devDependencies:
+├── @types/node@24.10.1
+├── typescript@6.0.3
+└── vitest@4.1.8
+
+@auto-dev/m0 <workspace>/apps/m0 (PRIVATE)
+│
+│   dependencies:
+├── @auto-dev/core@link:../../packages/core
+└── @auto-dev/storage@link:../../packages/storage
+
+@auto-dev/storage <workspace>/packages/storage (PRIVATE)
+│
+│   dependencies:
+└── @auto-dev/core@link:../core
+
+6 packages in 4 projects
+$ pnpm verify:core && pnpm build && pnpm typecheck && vitest run
+$ node scripts/verify-core.mjs
+8c32a9dc5d72c033816c6a8110b37f40cf94fba4 18 hashes verified, imports confined to core, node:crypto and test-only vitest
+$ tsc -p packages/core && tsc -p packages/storage && tsc -p apps/m0
+$ tsc --noEmit -p tsconfig.tests.json
+
+ RUN  v4.1.8 <workspace>
+
+
+ Test Files  6 passed (6)
+      Tests  284 passed (284)
+   Start at  22:47:11
+   Duration  1.84s (transform 632ms, setup 0ms, import 1.00s, tests 1.91s, environment 0ms)
+
+$ pnpm build && node apps/m0/demo.mjs
+$ tsc -p packages/core && tsc -p packages/storage && tsc -p apps/m0
+submitted=10 tickets=1 assignment=pending
+reopened assignment=running
+effects=send,start,deliver,stop outcome=completed
+ ✓ apps/m0/tests/host.spec.ts > memory > A02 deduplicates 10 requests, repeated eval and outbox acknowledgement 7ms
+ ✓ apps/m0/tests/host.spec.ts > memory > A04 rejects late reports, reads, forged run IDs and old verification after retry 3ms
+ ✓ apps/m0/tests/host.spec.ts > sqlite > A02 deduplicates 10 requests, repeated eval and outbox acknowledgement 2ms
+ ✓ apps/m0/tests/host.spec.ts > sqlite > A04 rejects late reports, reads, forged run IDs and old verification after retry 2ms
+ ✓ apps/m0/tests/host.spec.ts > raw Core accepts an unscoped late ready on the replacement assignment 1ms
+ ✓ apps/m0/tests/host.spec.ts > raw Core closes a progress-only ticket on PR merge 1ms
+ ✓ apps/m0/tests/crash.spec.ts > A03 SIGKILL at before-commit, reconcile twice without duplicating external calls 263ms
+ ✓ apps/m0/tests/crash.spec.ts > A03 SIGKILL at after-commit, reconcile twice without duplicating external calls 223ms
+ ✓ apps/m0/tests/crash.spec.ts > A03 SIGKILL at after-claim, reconcile twice without duplicating external calls 227ms
+ ✓ apps/m0/tests/crash.spec.ts > A03 SIGKILL at after-launch, reconcile twice without duplicating external calls 344ms
+ ✓ apps/m0/tests/crash.spec.ts > A03 SIGKILL at before-result, reconcile twice without duplicating external calls 223ms
+ ✓ apps/m0/tests/crash.spec.ts > A03 SIGKILL at before-receipt, reconcile twice without duplicating external calls 228ms
+ Test Files  6 passed (6)
+      Tests  284 passed (284)

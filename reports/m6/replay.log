@@ -1,0 +1,3 @@
+{"file":"cli.log","source":"7b8eaccdc66e9336664700c9a7dd1e10aba91f1b818fccf6a17482e8121ddd07","lesson":"55fa34c3b9fd9b56ecb8063e8cb25d24cd326aabaceec0dc8befa7478bccd99f","run":"ae1b77c5-bcea-4caa-bff7-fd06a7476966","foreignHits":0,"reused":2,"stale":2,"retired":1}
+{"file":"clean-check.log","source":"ccc293a172427d9543cba7a857d44d3ff35f881b3420b38585591817bf923a0e","lesson":"ab0c6ea41a83dda58b8daaa2739cb433a4c15510c149ff2c42ccd2a769232741","run":"60ceda0c-73c6-443e-8187-4f9cafe40cdc","foreignHits":0,"reused":2,"stale":2,"retired":1}
+{"crash":{"signal":"SIGKILL","afterCrash":{"lessons":0,"receipts":0},"afterRecovery":{"lessons":1,"receipts":1}},"failedThenPassed":["refresh","consistency"]}

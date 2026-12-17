@@ -1,0 +1,21 @@
+
+ RUN  v4.1.8 <project-root>
+
+ ✓ apps/host/tests/host.spec.ts > A05 partitions subscriptions, comments and outbox even for identical source numbers 621ms
+ ✓ apps/host/tests/host.spec.ts > A06 quarantines ambiguity without probing repos, then releases only once and pins replay 283ms
+ ✓ apps/host/tests/host.spec.ts > A06 scopes personal work to empty repositories, rejects forged actors and conflicting commands 142ms
+ ✓ apps/host/tests/host.spec.ts > A07 freezes baseline while paused and never redirects to a changed project path 309ms
+ ✓ apps/host/tests/host.spec.ts > A07 revocation overrides grants, blocks queued work and leaves B usable 453ms
+ ✓ apps/host/tests/host.spec.ts > A07 restricts actual child I/O to exact files and preserves dirty worktrees and immutable results 758ms
+ ✓ apps/host/tests/host.spec.ts > A07 rejects unsafe registry and filesystem layouts before execution 167ms
+ ✓ apps/host/tests/host.spec.ts > A08 atomically acquires ordered resources and rejects competing writers 104ms
+ ✓ apps/host/tests/host.spec.ts > A08 reports missing tools without installing and retries failed assignments on the original binding 458ms
+ ✓ apps/host/tests/host.spec.ts > A08 resumes the durable inbox in order after restart, with one launch and no duplicate answers 352ms
+ ✓ apps/host/tests/host.spec.ts > A07 blocks a tracked symlink, keeps failure retryable and fails closed on engine switches 281ms
+ ✓ apps/host/tests/host.spec.ts > A08 keeps a half-prepared worktree for diagnosis instead of overwriting it 306ms
+
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
+   Start at  23:18:35
+   Duration  4.45s (transform 94ms, setup 0ms, import 123ms, tests 4.24s, environment 0ms)
+

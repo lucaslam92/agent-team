@@ -1,0 +1,23 @@
+{
+  "codex": {
+    "version": "codex-cli 0.160.1",
+    "auth": "authenticated",
+    "helpOnly": [
+      "--json",
+      "--output-schema",
+      "resume",
+      "--sandbox"
+    ]
+  },
+  "claude": {
+    "version": "2.1.348 (Claude Code)",
+    "auth": "not logged in",
+    "helpOnly": [
+      "--json-schema",
+      "--resume",
+      "--tools",
+      "--permission-mode",
+      "stream-json"
+    ]
+  }
+}

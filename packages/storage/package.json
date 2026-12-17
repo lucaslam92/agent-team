@@ -1,0 +1,7 @@
+{
+  "name": "@auto-dev/storage",
+  "type": "module",
+  "private": true,
+  "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } },
+  "dependencies": { "@auto-dev/core": "workspace:*" }
+}

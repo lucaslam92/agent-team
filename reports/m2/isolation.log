@@ -1,0 +1,4 @@
+offline: allowed scratch write, denied outside read/write, denied TCP loopback and process creation
+claude profile: scratch OK, cross-project/SQLite/credential/symlink reads and writes denied, subprocess denied
+codex profile: scratch OK, cross-project/SQLite/credential/symlink reads and writes denied, subprocess denied
+synthetic Codex auth reference read-only

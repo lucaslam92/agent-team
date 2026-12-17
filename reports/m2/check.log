@@ -1,0 +1,14 @@
+$ pnpm verify:core && pnpm build && pnpm typecheck && vitest run
+$ node scripts/verify-core.mjs
+8c32a9dc5d72c033816c6a8110b37f40cf94fba4 18 hashes verified, imports confined to core, node:crypto and test-only vitest
+$ tsc -p packages/core && tsc -p packages/storage && tsc -p apps/m0 && tsc -p apps/host
+$ tsc --noEmit -p tsconfig.tests.json
+
+ RUN  v4.1.8 <workspace>
+
+
+ Test Files  8 passed (8)
+      Tests  317 passed (317)
+   Start at  23:42:45
+   Duration  11.06s (transform 1.26s, setup 0ms, import 1.72s, tests 17.48s, environment 3ms)
+

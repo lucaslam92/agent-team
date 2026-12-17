@@ -1,0 +1,5 @@
+{
+  "name": "m5-loopback-test",
+  "private": true,
+  "dependencies": { "ssh2": "1.17.0" }
+}

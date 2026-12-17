@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "accept_new": true,
+  "engine_enabled": true,
+  "team_enabled": true,
+  "auto_delivery": false,
+  "permissions": {
+    "allow": ["repo.read", "worktree.write", "artifact.publish_local", "fake.run"],
+    "deny": ["repo.push", "production.deploy"]
+  },
+  "projects": [{
+    "id": "A",
+    "aliases": [],
+    "enabled": true,
+    "repositories": [
+      {"id": "api", "path": "/example/repos/api", "default_branch": "main", "source_ref": "local/api", "read_files": ["same.txt"]},
+      {"id": "web", "path": "/example/repos/web", "default_branch": "main", "source_ref": "local/web", "read_files": ["same.txt"]}
+    ],
+    "permissions": {
+      "allow": ["repo.read", "worktree.write", "artifact.publish_local", "fake.run"],
+      "deny": ["repo.push", "production.deploy"]
+    },
+    "required_tools": ["git", "node"],
+    "required_checks": ["independent_review"]
+  }]
+}

@@ -1,0 +1,6 @@
+{
+  "name": "@auto-dev/host",
+  "type": "module",
+  "private": true,
+  "dependencies": { "@auto-dev/core": "workspace:*", "@auto-dev/storage": "workspace:*" }
+}

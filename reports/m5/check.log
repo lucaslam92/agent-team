@@ -1,0 +1,20 @@
+Thu Dec 17 01:16:02 CST 2026
+v24.22.3 darwin arm64 3.54.1
+11.7.0
+git version 2.54.0
+Python 3.14.5
+OpenSSH_10.2p1, LibreSSL 3.3.6
+$ pnpm verify:core && pnpm build && pnpm typecheck && vitest run
+$ node scripts/verify-core.mjs
+8c32a9dc5d72c033816c6a8110b37f40cf94fba4 18 hashes verified, imports confined to core, node:crypto and test-only vitest
+$ tsc -p packages/core && tsc -p packages/storage && tsc -p apps/m0 && tsc -p apps/host
+$ tsc --noEmit -p tsconfig.tests.json
+
+ RUN  v4.1.8 <workspace>
+
+
+ Test Files  11 passed (11)
+      Tests  351 passed (351)
+   Start at  01:16:08
+   Duration  26.03s (transform 1.93s, setup 0ms, import 2.75s, tests 80.71s, environment 1ms)
+

@@ -1,0 +1,10 @@
+.DS_Store
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+*.sqlite*
+.env
+.pnpm-store/
+.agent/
+/projects.json

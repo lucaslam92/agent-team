@@ -1,0 +1,45 @@
+
+ RUN  v4.1.8 <workspace>
+
+stdout | apps/host/tests/progress.spec.ts > observes by default, filters projects and never runs a check from a query
+{"test":"observes by default, filters projects and never runs a check from a query","gates":[],"checks":[],"automatic":[],"receipts":0,"lessons":0}
+
+ ✓ apps/host/tests/progress.spec.ts > observes by default, filters projects and never runs a check from a query 941ms
+stdout | apps/host/tests/progress.spec.ts > requires explicit team write, checks and global, project and task grants
+{"test":"requires explicit team write, checks and global, project and task grants","gates":[],"checks":[],"automatic":[],"receipts":0,"lessons":0}
+
+ ✓ apps/host/tests/progress.spec.ts > requires explicit team write, checks and global, project and task grants 429ms
+stdout | apps/host/tests/progress.spec.ts > holds review through pause and restart, freezes delivery and validates the live subject
+{"test":"holds review through pause and restart, freezes delivery and validates the live subject","gates":[{"ticketId":"e84dc8352c694b1e49ae2698b785efdc","version":1,"reworks":0,"proactive":true,"auto":false,"phase":"passed","subjectDigest":"b365725b57ae33ec45ff48645a198cc9d5471c35174f4d2d735421415a3554dc","fingerprint":"e60acb1c08c54ec8cd2088d932dce4a6654ad0044fcfdae61e6a7546708c30c5"}],"checks":[{"id":"e84dc8352c694b1e49ae2698b785efdc","version":1,"exit":0,"fingerprint":"e60acb1c08c54ec8cd2088d932dce4a6654ad0044fcfdae61e6a7546708c30c5"}],"automatic":[{"ticketId":"e84dc8352c694b1e49ae2698b785efdc","seq":10,"type":"verification.automatic","at":"2026-12-16T18:01:33.128Z","ref":"1"}],"receipts":0,"lessons":0}
+
+ ✓ apps/host/tests/progress.spec.ts > holds review through pause and restart, freezes delivery and validates the live subject 2260ms
+stdout | apps/host/tests/progress.spec.ts > revocation changes automatic review to manual without ending the ticket
+{"test":"revocation changes automatic review to manual without ending the ticket","gates":[{"ticketId":"578b18aadd3d2c5c65317b3f3448e8a1","version":1,"reworks":0,"proactive":false,"auto":false,"phase":"passed","subjectDigest":"10903546b7262bc2338e8b140b3985fe75f8b172685ee959efeada515dc4f739","fingerprint":"4d3e3deb91ebc167685b42272d326d53aa1d090a87e11d5e31de3d76e3ef918c"}],"checks":[{"id":"578b18aadd3d2c5c65317b3f3448e8a1","version":1,"exit":0,"fingerprint":"4d3e3deb91ebc167685b42272d326d53aa1d090a87e11d5e31de3d76e3ef918c"}],"automatic":[],"receipts":0,"lessons":0}
+
+ ✓ apps/host/tests/progress.spec.ts > revocation changes automatic review to manual without ending the ticket 1879ms
+stdout | apps/host/tests/progress.spec.ts > checks only the latest plan after a queued follow-up and stops on exhausted rework
+{"test":"checks only the latest plan after a queued follow-up and stops on exhausted rework","gates":[{"ticketId":"e3d689e20b154bcddb29e66b3e2fb823","version":2,"reworks":0,"proactive":true,"auto":false,"phase":"manual","subjectDigest":"1b24ff6cc2bb87a69496ff9b925826833f6030cd51d855be16cfac86ef57bb00","fingerprint":"d80a8fb9c521a0a575a642362d8a38bc65cf4af78df5036d78132cc52377052a","failure":"36567fd2654ad56661c049df5d84b6a83ef4bdc9623334a6f2168a8dadbef3f8","error":"REWORK_LIMIT"}],"checks":[{"id":"e3d689e20b154bcddb29e66b3e2fb823","version":2,"exit":1,"fingerprint":"d80a8fb9c521a0a575a642362d8a38bc65cf4af78df5036d78132cc52377052a"}],"automatic":[{"ticketId":"e3d689e20b154bcddb29e66b3e2fb823","seq":15,"type":"verification.automatic","at":"2026-12-16T18:01:37.866Z","ref":"2"}],"receipts":0,"lessons":0}
+
+ ✓ apps/host/tests/progress.spec.ts > checks only the latest plan after a queued follow-up and stops on exhausted rework 1985ms
+stdout | apps/host/tests/progress.spec.ts > blocks rule drift and records a failed preflight once per version
+{"test":"blocks rule drift and records a failed preflight once per version","gates":[{"ticketId":"052363eeb7b5c80fc1fa355cefcfa9cc","version":1,"reworks":0,"phase":"stale","auto":false,"proactive":true,"error":"CANDIDATE_CHANGED"}],"checks":[],"automatic":[],"receipts":0,"lessons":0}
+
+ ✓ apps/host/tests/progress.spec.ts > blocks rule drift and records a failed preflight once per version 983ms
+stdout | apps/host/tests/progress.spec.ts > does not publish on a conflicting PR fact even if both automation switches are on
+{"test":"does not publish on a conflicting PR fact even if both automation switches are on","gates":[{"ticketId":"185291510dc6ebea58c0ebcfae79bd85","version":1,"reworks":0,"proactive":true,"auto":true,"phase":"passed","subjectDigest":"4d9b25e9708e6937b4efbc2901901389ff575adffe1e1899827b3135134ab1d9","fingerprint":"6b870d63e9c8ec836d667c716b8a9d1a507f954d9f359e44075aba47a7a01411"}],"checks":[{"id":"185291510dc6ebea58c0ebcfae79bd85","version":1,"exit":0,"fingerprint":"6b870d63e9c8ec836d667c716b8a9d1a507f954d9f359e44075aba47a7a01411"}],"automatic":[{"ticketId":"185291510dc6ebea58c0ebcfae79bd85","seq":11,"type":"verification.automatic","at":"2026-12-16T18:01:40.058Z","ref":"1"}],"receipts":0,"lessons":0}
+
+ ✓ apps/host/tests/progress.spec.ts > does not publish on a conflicting PR fact even if both automation switches are on 1893ms
+stdout | apps/host/tests/progress.spec.ts > automatically verifies, reworks only failed dependencies, delivers locally and learns once
+{"test":"automatically verifies, reworks only failed dependencies, delivers locally and learns once","gates":[{"ticketId":"74595b4e6bc7503d4840fddd40517fa7","version":2,"reworks":1,"proactive":true,"auto":true,"phase":"delivered","subjectDigest":"e3cf0f7500fcc2382cba4917682cbc736f89d5ea18efdffb0867d102ae31e54b","fingerprint":"fb7b7e97764e42e45392ab59c2b151b7bddff64bb1e9dba65ba0d33dec9ce9ca","key":"91f709f567b06e45f808bc21b8af55338e9459b74218732184c349792112524f","manifest":"f44e76115c6be87d043768bf84bca6f770099387451c1a6e4a495df5d8852210"}],"checks":[{"id":"74595b4e6bc7503d4840fddd40517fa7","version":1,"exit":1,"fingerprint":"1c8c767eea14bc3ab325c6efe9bc167f062caa886e3a5c57b4fbece4ec6357fa"},{"id":"74595b4e6bc7503d4840fddd40517fa7","version":2,"exit":0,"fingerprint":"fb7b7e97764e42e45392ab59c2b151b7bddff64bb1e9dba65ba0d33dec9ce9ca"}],"automatic":[{"ticketId":"74595b4e6bc7503d4840fddd40517fa7","seq":22,"type":"verification.automatic","at":"2026-12-16T18:01:43.199Z","ref":"1"},{"ticketId":"74595b4e6bc7503d4840fddd40517fa7","seq":32,"type":"verification.automatic","at":"2026-12-16T18:01:44.554Z","ref":"2"}],"receipts":1,"lessons":3}
+
+ ✓ apps/host/tests/progress.spec.ts > automatically verifies, reworks only failed dependencies, delivers locally and learns once 4598ms
+stdout | apps/host/tests/progress.spec.ts > rechecks revocation before automatic re-verification and respects a disabled delivery switch
+{"test":"rechecks revocation before automatic re-verification and respects a disabled delivery switch","gates":[{"ticketId":"15f1a99f9d4c69728de976675c7235fa","version":2,"reworks":1,"proactive":true,"auto":false,"phase":"passed","subjectDigest":"b3a17e3905275b94f79520473a43a7a73c363eb9b03523b80f52d69ced4e09f3","fingerprint":"9b49017c4f03f8ea15193c8f51f45e70de19944930ea752115663ada9328ab87"}],"checks":[{"id":"15f1a99f9d4c69728de976675c7235fa","version":1,"exit":1,"fingerprint":"04faeba69f1a08bd8c6051e914d57d6a566aba9dc5131a108e20d87b0282cfa3"},{"id":"15f1a99f9d4c69728de976675c7235fa","version":2,"exit":0,"fingerprint":"9b49017c4f03f8ea15193c8f51f45e70de19944930ea752115663ada9328ab87"}],"automatic":[{"ticketId":"15f1a99f9d4c69728de976675c7235fa","seq":20,"type":"verification.automatic","at":"2026-12-16T18:01:47.567Z","ref":"1"},{"ticketId":"15f1a99f9d4c69728de976675c7235fa","seq":29,"type":"verification.automatic","at":"2026-12-16T18:01:48.879Z","ref":"2"}],"receipts":0,"lessons":0}
+
+ ✓ apps/host/tests/progress.spec.ts > rechecks revocation before automatic re-verification and respects a disabled delivery switch 3821ms
+
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
+   Start at  02:01:29
+   Duration  19.74s (transform 649ms, setup 0ms, import 796ms, tests 18.79s, environment 0ms)
+

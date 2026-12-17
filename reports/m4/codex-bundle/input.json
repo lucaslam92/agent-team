@@ -1,0 +1,143 @@
+{
+  "subject": {
+    "ticketId": "05440dd68aa9982b03b44d74ce04f7ad",
+    "assignmentId": "8408722a7f1669bcb49d3025448d0d6c",
+    "bindingId": "6cd75f91046bc7ef43cfe7ce42a09415",
+    "planVersion": 1,
+    "triggerId": "a9a44c53e3eb160d1b90e7b60a5101a1",
+    "criteria": {
+      "version": "recall-v1",
+      "maxRework": 2,
+      "rules": [
+        {
+          "id": "authority",
+          "requirement": "API 以服务端为准",
+          "repo": "api",
+          "path": [
+            "offline"
+          ],
+          "equals": "server",
+          "hint": "离线恢复使用 server"
+        },
+        {
+          "id": "refresh",
+          "requirement": "Web 重连刷新缓存",
+          "repo": "web",
+          "path": [
+            "offline"
+          ],
+          "equals": "server",
+          "hint": "重连刷新缓存，使用 server"
+        },
+        {
+          "id": "consistency",
+          "requirement": "两端离线恢复策略一致",
+          "repo": "web",
+          "path": [
+            "offline"
+          ],
+          "matchesRepo": "api",
+          "hint": "与 API 保持一致"
+        }
+      ]
+    },
+    "criteriaVersion": "73d004a6fac86f33a26f311d7fc4bb262f4485624ad557dcc77f978ea93b4a3b",
+    "checks": [
+      "authority",
+      "refresh",
+      "consistency",
+      "structure"
+    ],
+    "inputs": [
+      {
+        "taskId": "requirements",
+        "revision": 1,
+        "runId": "66ca86f4-3c1d-48d1-bfeb-3b5a7f4fdb3c",
+        "artifact": "59ee6e2726de7abd32f9d3bd3930bf99774014fd136604303ef67f061c66d543",
+        "refs": []
+      },
+      {
+        "taskId": "rules",
+        "revision": 1,
+        "runId": "b854b4b4-7358-44b0-ab2a-48109f522bb8",
+        "artifact": "a9b0a6bd2a1506b060c9f4824b7172fa87ae3132b3014695ccba0f3b4b9f5fe9",
+        "refs": [
+          "59ee6e2726de7abd32f9d3bd3930bf99774014fd136604303ef67f061c66d543"
+        ]
+      },
+      {
+        "taskId": "assessment",
+        "revision": 1,
+        "runId": "6b073d9f-4524-484e-a9f0-7383e4288d88",
+        "artifact": "d26df3af09f70e3e0c99d2c889d55657154207f347ce42a74e41f426a0e5dafd",
+        "refs": [
+          "a9b0a6bd2a1506b060c9f4824b7172fa87ae3132b3014695ccba0f3b4b9f5fe9"
+        ]
+      },
+      {
+        "taskId": "client-api",
+        "revision": 1,
+        "runId": "2ab91ea2-950b-4c38-b1ef-17f4fb50a1d6",
+        "artifact": "fed1900043466b8efb662bb817a80d7f8359b4847c00f6cb21b03c55a5963241",
+        "refs": [
+          "a9b0a6bd2a1506b060c9f4824b7172fa87ae3132b3014695ccba0f3b4b9f5fe9",
+          "d26df3af09f70e3e0c99d2c889d55657154207f347ce42a74e41f426a0e5dafd"
+        ]
+      },
+      {
+        "taskId": "client-web",
+        "revision": 1,
+        "runId": "8561e7e4-4fe3-411e-80df-ab567775b3e0",
+        "artifact": "c4e6c775423d042bb97176ca2b64d8eb81d8bc0584b62011284493a5ab04a109",
+        "refs": [
+          "a9b0a6bd2a1506b060c9f4824b7172fa87ae3132b3014695ccba0f3b4b9f5fe9",
+          "d26df3af09f70e3e0c99d2c889d55657154207f347ce42a74e41f426a0e5dafd"
+        ]
+      },
+      {
+        "taskId": "integration",
+        "revision": 1,
+        "runId": "e64366b8-564c-46c3-a881-0c1ed9451241",
+        "artifact": "c95b0a6bce453237ba7501b3490768e4ed259972048329a7ab61bf9fdbd9e738",
+        "refs": [
+          "59ee6e2726de7abd32f9d3bd3930bf99774014fd136604303ef67f061c66d543",
+          "fed1900043466b8efb662bb817a80d7f8359b4847c00f6cb21b03c55a5963241",
+          "c4e6c775423d042bb97176ca2b64d8eb81d8bc0584b62011284493a5ab04a109"
+        ]
+      }
+    ],
+    "patches": [
+      {
+        "repo": "api",
+        "taskId": "client-api",
+        "base": "440c019be0a542d06a52b36198f204f83230fdfc",
+        "head": "440c019be0a542d06a52b36198f204f83230fdfc",
+        "path": "same.txt",
+        "patchDigest": "8b4c1e3458d4cc62f56673597f3bbc85d3a32b7816fc9dd9fc07ab2ed5315e48",
+        "fileDigest": "48d25bfcb35fd4776e9e9af05e1c045d940edb0829f2444972556f37e052ddbc"
+      },
+      {
+        "repo": "web",
+        "taskId": "client-web",
+        "base": "bcafe1265384f2bbb65292026b97a5582c81ddf9",
+        "head": "bcafe1265384f2bbb65292026b97a5582c81ddf9",
+        "path": "same.txt",
+        "patchDigest": "4e9042f9094fc027b2d573613a159e4a036f99d596c951e9ed0d04d6fe5a9ae1",
+        "fileDigest": "48d25bfcb35fd4776e9e9af05e1c045d940edb0829f2444972556f37e052ddbc"
+      }
+    ]
+  },
+  "subjectDigest": "f4f8b1e43f7a6a317ca060f23ae3732bba3e781bfa1152a08e9df98433f314e1",
+  "files": [
+    {
+      "repo": "api",
+      "text": "{\"offline\":\"server\"}\n",
+      "patch": "diff --git a/same.txt b/same.txt\nindex 8c7e5a667f1b771847fe88c01c3de34413a1b220..d20700728002285e956d1de15605f731c7969148 100644\n--- a/same.txt\n+++ b/same.txt\n@@ -1 +1 @@\n-A\n\\ No newline at end of file\n+{\"offline\":\"server\"}\n"
+    },
+    {
+      "repo": "web",
+      "text": "{\"offline\":\"server\"}\n",
+      "patch": "diff --git a/same.txt b/same.txt\nindex 7371f47a6f8bd23a8fa1a8b2a9479cdd76380e54..d20700728002285e956d1de15605f731c7969148 100644\n--- a/same.txt\n+++ b/same.txt\n@@ -1 +1 @@\n-B\n\\ No newline at end of file\n+{\"offline\":\"server\"}\n"
+    }
+  ]
+}

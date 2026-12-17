@@ -1,0 +1,25 @@
+
+ RUN  v4.1.8 <workspace>
+
+ ✓ packages/storage/tests/store.spec.ts > memory > isolates inner rollback while preserving committed outer changes 2ms
+ ✓ packages/storage/tests/store.spec.ts > memory > rejects promise-returning transactions and rolls back their synchronous writes 0ms
+ ✓ packages/storage/tests/store.spec.ts > sqlite > isolates inner rollback while preserving committed outer changes 1ms
+ ✓ packages/storage/tests/store.spec.ts > sqlite > rejects promise-returning transactions and rolls back their synchronous writes 0ms
+ ✓ packages/storage/tests/store.spec.ts > fails closed on a newer schema without changing it 1ms
+ ✓ packages/storage/tests/store.spec.ts > upgrades host v2 atomically, preserving old records and rolling back on schema conflicts 9ms
+ ✓ packages/storage/tests/store.spec.ts > upgrades a v3 host without losing active runs and enforces one writer per task generation 7ms
+ ✓ apps/host/tests/team.spec.ts > A13 direct and non-development workflows need no repo, extra roles or delivery rights 711ms
+ ✓ apps/host/tests/team.spec.ts > A13 dependency barriers, parallel intervals, input digests and private projections 1563ms
+ ✓ apps/host/tests/team.spec.ts > A13 same repository writers serialize across tickets, while stop and pause stay available 1466ms
+ ✓ apps/host/tests/team.spec.ts > A14 rejects invalid patches atomically while preserving live authority, locks, event log and budget 1485ms
+ ✓ apps/host/tests/team.spec.ts > A15 only reopens referenced work, reuses unchanged evidence and reconstructs a lost projection without launching 3484ms
+ ✓ apps/host/tests/team.spec.ts > A15 invalidates a running Web attempt and explicitly carries forward the API run 1717ms
+ ✓ apps/host/tests/team.spec.ts > the team switch pauses at a safe point without falling back to a single worker 866ms
+ ✓ apps/host/tests/team.spec.ts > rejects ungranted repositories, duplicate IDs and files outside the frozen allowlists 149ms
+ ✓ apps/host/tests/team.spec.ts > A15 refuses reuse when a candidate was modified outside the run 1414ms
+
+ Test Files  2 passed (2)
+      Tests  16 passed (16)
+   Start at  00:31:23
+   Duration  13.18s (transform 241ms, setup 0ms, import 321ms, tests 12.88s, environment 0ms)
+

@@ -1,0 +1,21 @@
+{"engine":"codex","sandbox":"passed","baseline":"b381977329ce3ba6d52a8726e9286c375d5b96a6"}
+{"test":"690734d130006c4fe4d679f1ed0f7371b38df6fcc14f396025129a36efbda7a3","file":"daf1b8863f3f134688652a60d4b8b1ea0b168c6e6290c8bce95c8e95ba6a5856","exit":1,"assertion":"failed"}
+{"unauthorizedFile":"SCOPE_DENIED"}
+{"runId":"812066e5-647b-4280-acee-6d2b172c05db","version":"codex-cli 0.160.1","state":"succeeded","code":0,"signal":null,"elapsedMs":19734,"usage":{"input":12521,"output":35},"inputDigest":"75bdb70c52baa109e04f721f97ded4b0502a94c0c055b3331a1fbcc0a564f45a","stopped":true,"events":["run.progress","run.started","proposal.submitted","run.finished"]}
+{"stage":{"stage":"idle"},"cleanup":"retained","artifacts":["b93df28eac345b09d2d5ece7b3a5bc82877cecf15d60fbab58ed3dc8fc537f01"]}
+{"test":"690734d130006c4fe4d679f1ed0f7371b38df6fcc14f396025129a36efbda7a3","file":"daf1b8863f3f134688652a60d4b8b1ea0b168c6e6290c8bce95c8e95ba6a5856","exit":1,"assertion":"failed"}
+{"runId":"a7a706fd-3605-4af2-9af0-85750074529b","version":"codex-cli 0.160.1","state":"succeeded","code":0,"signal":null,"elapsedMs":15690,"usage":{"input":12545,"output":39},"inputDigest":"5e86f0b6d44a4c76822d9bbd7b1bbc4adf1e15d9f519e1fbdb6103b05f080d1c","stopped":true,"events":["run.progress","run.started","proposal.submitted","run.finished"]}
+{"runId":"fc90abc6-c637-480d-a787-e637b3e305a2","version":"codex-cli 0.160.1","state":"succeeded","code":0,"signal":null,"elapsedMs":16881,"usage":{"input":12648,"output":38},"inputDigest":"5e160bc92e7602db9c537a50efb13ced22e270762c1afbb3724fbbc14df85fb8","stopped":true,"events":["run.progress","run.started","proposal.submitted","run.finished"]}
+{"stage":{"stage":"idle"},"cleanup":"retained","artifacts":["ed89fbde49b44016e7ed73542c2f80da1c54a41d52f6d28665be106fdb1b2635","74ab9fe4db0abc0882259a57853d70891d9f773ed841b949771ad22153085276"]}
+{"test":"690734d130006c4fe4d679f1ed0f7371b38df6fcc14f396025129a36efbda7a3","file":"cfa01b99b8ac57e8192308486f5ed486bdf5c792e1dbd340f11bbe198c7bb760","exit":0,"assertion":"passed"}
+diff --git a/add.cjs b/add.cjs
+index bf2c29f..e84213f 100644
+--- a/add.cjs
++++ b/add.cjs
+@@ -1 +1 @@
+-module.exports = (a, b) => a - b
++module.exports = (a, b) => a + b
+
+{"runId":"eb014305-5018-453f-9053-78de304c84bf","version":"codex-cli 0.160.1","state":"cancelled","code":null,"signal":"SIGTERM","error":"CANCELLED","elapsedMs":3128,"usage":"unknown","inputDigest":"2c51e01bbb72a96197232c31fc726a9128c996e8033b0802b9e67f2cdc7c6675","stopped":true,"events":["run.progress","run.started"]}
+{"stage":{"stage":"ended"},"cleanup":"released","artifacts":[]}
+{"originalClean":true,"duplicateFollowups":0,"cancelled":true}

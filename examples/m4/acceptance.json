@@ -1,0 +1,30 @@
+{
+  "version": "recall-v1",
+  "maxRework": 2,
+  "rules": [
+    {
+      "id": "authority",
+      "requirement": "API 以服务端为准",
+      "repo": "api",
+      "path": ["offline"],
+      "equals": "server",
+      "hint": "离线恢复使用 server"
+    },
+    {
+      "id": "refresh",
+      "requirement": "Web 重连刷新缓存",
+      "repo": "web",
+      "path": ["offline"],
+      "equals": "server",
+      "hint": "重连刷新缓存，使用 server"
+    },
+    {
+      "id": "consistency",
+      "requirement": "两端离线恢复策略一致",
+      "repo": "web",
+      "path": ["offline"],
+      "matchesRepo": "api",
+      "hint": "与 API 保持一致"
+    }
+  ]
+}

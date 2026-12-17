@@ -1,0 +1,64 @@
+{
+  "codex": {
+    "version": "codex-cli 0.160.1",
+    "auth": "authenticated",
+    "helpOnly": [
+      "--json",
+      "--output-schema",
+      "resume",
+      "--sandbox"
+    ],
+    "first": {
+      "code": 0,
+      "signal": null,
+      "events": [
+        "thread.started",
+        "turn.started",
+        "item.completed",
+        "turn.completed"
+      ],
+      "matched": true,
+      "usage": true,
+      "timedOut": false,
+      "interrupted": false
+    },
+    "resume": {
+      "code": 0,
+      "signal": null,
+      "events": [
+        "thread.started",
+        "turn.started",
+        "item.completed",
+        "turn.completed"
+      ],
+      "matched": true,
+      "usage": true,
+      "timedOut": false,
+      "interrupted": false,
+      "sameSession": true
+    },
+    "cancel": {
+      "code": 1,
+      "signal": null,
+      "events": [
+        "thread.started",
+        "turn.started"
+      ],
+      "matched": false,
+      "usage": false,
+      "timedOut": false,
+      "interrupted": true
+    }
+  },
+  "claude": {
+    "version": "2.1.348 (Claude Code)",
+    "auth": "not logged in",
+    "helpOnly": [
+      "--json-schema",
+      "--resume",
+      "--tools",
+      "--permission-mode",
+      "stream-json"
+    ]
+  }
+}
