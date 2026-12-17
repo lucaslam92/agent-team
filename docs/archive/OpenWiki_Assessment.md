@@ -1,5 +1,7 @@
 # OpenWiki 源码复用与技术验证评估 V0.1
 
+> 历史资料 · 保留原评估和验收依据。当前方案见[文档导航](../README.md)。
+
 日期：2026-12-15
 状态：模块级源码静态初评；所有运行验证 NOT_RUN。
 上游：https://github.com/langchain-ai/openwiki

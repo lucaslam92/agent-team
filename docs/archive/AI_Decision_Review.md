@@ -1,21 +1,23 @@
 # 项目助理能决定什么？SuperAgent 架构复核与改造方案
 
+> 历史资料 · 保留原评估和验收依据。当前方案见[文档导航](../README.md)。
+
 2026-12-17 · 设计评审稿 V0.1 · 仅复核与建议，尚未实施
 
-**结论**　当前项目能可靠执行一张预先确定的任务图，但还缺少能够持续决定“现在该做什么、交给谁、拿到结果后如何调整”的 AI 项目助理。最关键的证据是 [Worker 选路](../apps/host/src/team/worker.ts#L32)在第一次模型调用前就建好了整张图，而[节点返回协议](../apps/host/src/gateway/adapters.ts#L26)只接受摘要和替换内容。即使模型在摘要里提出改变分工，宿主也没有相应的决策入口。
+**结论**　当前项目能可靠执行一张预先确定的任务图，但还缺少能够持续决定“现在该做什么、交给谁、拿到结果后如何调整”的 AI 项目助理。最关键的证据是 [Worker 选路](../../apps/host/src/team/worker.ts#L32)在第一次模型调用前就建好了整张图，而[节点返回协议](../../apps/host/src/gateway/adapters.ts#L26)只接受摘要和替换内容。即使模型在摘要里提出改变分工，宿主也没有相应的决策入口。
 
 建议保留原版 Core、权限与执行基础设施，补齐**路由判断、工单负责人、角色回报、决策提交**四个环节。第一项验收应证明项目助理读到新证据后能改变下一步。单独演示 AI 生成漂亮的计划文本，无法证明它掌握执行流程。
 
 ## 一、复核依据与结论边界
 
-- **原版**　核对了本地 `deepseek-ai/dsh-superagent-prototype` 干净检出，提交为 [8c32a9d](https://github.com/deepseek-ai/dsh-superagent-prototype/blob/8c32a9dc5d72c033816c6a8110b37f40cf94fba4/README.md)。与[导入清单](../packages/core/upstream.json)一致。逐目录比较两份 `src/core` 无差异，运行现有校验器通过 18 项哈希和导入边界。下文原版链接均固定到该提交。原版 README 明确是公开研究原型，不能据此推断内部版本能力。
-- **设计**　以[总体架构 §1、§4–6](SuperAgent_Architecture_Draft_v0.3.md#L6)、[软件研发专项 §1–5](SuperAgent_Software_Development_Workflow_Design_v0.1.md#L5)、[Core 抽取设计 §3.2、§5.1](SuperAgent_Core_Extraction_Design_v0.1.md#L136)、[远程设计](SuperAgent_Environment_Remote_Operations_Design_v0.2.md#L93)为目标。一个 Ticket 由一个 Worker 负责，不增设项目级 AI 管理层。
+- **原版**　核对了本地 `deepseek-ai/dsh-superagent-prototype` 干净检出，提交为 [8c32a9d](https://github.com/deepseek-ai/dsh-superagent-prototype/blob/8c32a9dc5d72c033816c6a8110b37f40cf94fba4/README.md)。与[导入清单](../../packages/core/upstream.json)一致。逐目录比较两份 `src/core` 无差异，运行现有校验器通过 18 项哈希和导入边界。下文原版链接均固定到该提交。原版 README 明确是公开研究原型，不能据此推断内部版本能力。
+- **设计**　以[总体架构 §1、§4–6](../Architecture.md#L6)、[软件研发专项 §1–5](../design/Software_Development.md#L5)、[Core 抽取设计 §3.2、§5.1](Core_Extraction_Design.md#L138)、[远程设计](../design/Environment_Remote.md#L93)为目标。一个 Ticket 由一个 Worker 负责，不增设项目级 AI 管理层。
 - **现状**　从本地 CLI 协议追踪到 Host、Engine、Dispatcher、Gateway、Team、Delivery、Knowledge、Remote，另核对提示词、演练输入与归档报告。当前工作区包含未提交文件，链接和行号以此次读取为准。这里是静态复核，未重跑模型、业务演练或全量测试。未修改程序、配置和原验收记录。
 - **范围**　保留本地接单和本地交付，排除 GitHub Issue 自动接单、自动提 PR、飞书接入与通知。Claude Code 和外部测试服务器真实验收继续保留。原版的外部来源仅用来理解机制。
 
 ### 一张工单揭示的差距
 
-以“离线设备重连后，撤回消息又出现了”为例。现有双仓样例中，仓库、文件、目标文本和规则都已给定。把目标换成“核对这两个仓库的文档版本，只给我差异”，如果仍选团队 `auto` 并绑定两个仓库，[同一个分支](../apps/host/src/team/worker.ts#L34)依然生成共享状态、重复事件、重连规则和集成节点。反过来，只有一个仓库时，即使任务复杂也默认只生成一个 answer。以上是从代码分支推导的反例，未作为实测记录。
+以“离线设备重连后，撤回消息又出现了”为例。现有双仓样例中，仓库、文件、目标文本和规则都已给定。把目标换成“核对这两个仓库的文档版本，只给我差异”，如果仍选团队 `auto` 并绑定两个仓库，[同一个分支](../../apps/host/src/team/worker.ts#L34)依然生成共享状态、重复事件、重连规则和集成节点。反过来，只有一个仓库时，即使任务复杂也默认只生成一个 answer。以上是从代码分支推导的反例，未作为实测记录。
 
 更直接的问题出现在中途。假设评估节点报告“缺少服务端权威版本定义，先问用户”。只要结果格式合法，节点仍进入 review，后继可按依赖启动。如果用户追加“只问进度”，团队路径在 review 后仍把文字追加给首节点。系统记录了交接和重规划，却没有让负责人判断是否应该交接、是否需要重做。
 
@@ -27,21 +29,21 @@
 | 候选评估 | [Policy](https://github.com/deepseek-ai/dsh-superagent-prototype/blob/8c32a9dc5d72c033816c6a8110b37f40cf94fba4/src/policy.ts#L192)做准入。[MasterAssessor](https://github.com/deepseek-ai/dsh-superagent-prototype/blob/8c32a9dc5d72c033816c6a8110b37f40cf94fba4/src/app/assessment.ts#L93)持久化候选投递，交给主会话后确认送达。显式请求与推断事件有不同权限和处理路径。 | 程序先限制可见范围，模型再判断语义。保留明确指令直达，禁止用推断扩权。 |
 | 路由 | [主会话提示](https://github.com/deepseek-ai/dsh-superagent-prototype/blob/8c32a9dc5d72c033816c6a8110b37f40cf94fba4/prompts/orchestrator.md#L1)要求判断归属，技术方案交给 Worker。[route 工具](https://github.com/deepseek-ai/dsh-superagent-prototype/blob/8c32a9dc5d72c033816c6a8110b37f40cf94fba4/src/app/tools/main.ts#L88)支持新建、挂接、停止和忽略。[推断评估工具](https://github.com/deepseek-ai/dsh-superagent-prototype/blob/8c32a9dc5d72c033816c6a8110b37f40cf94fba4/src/app/tools/main.ts#L203)另有读取与决策协议。 | 让路由决定“哪张工单负责”，不能替项目助理写好实施流程。停止必须有人的明确授权。 |
 | 执行 | [Worker 提示](https://github.com/deepseek-ai/dsh-superagent-prototype/blob/8c32a9dc5d72c033816c6a8110b37f40cf94fba4/prompts/worker.md#L1)要求读上下文、判断范围、选方法和核验。[DshExecutor](https://github.com/deepseek-ai/dsh-superagent-prototype/blob/8c32a9dc5d72c033816c6a8110b37f40cf94fba4/src/executor/dsh.ts#L441)管理工单会话和启动，[会话工具范围](https://github.com/deepseek-ai/dsh-superagent-prototype/blob/8c32a9dc5d72c033816c6a8110b37f40cf94fba4/src/app/sessions.ts#L56)包括文件、作业与子 Agent。[重启处理](https://github.com/deepseek-ai/dsh-superagent-prototype/blob/8c32a9dc5d72c033816c6a8110b37f40cf94fba4/src/executor/dsh.ts#L524)由运行时负责。 | 负责人必须有连续的任务上下文、读取证据和改变下一步的手段。可以通过持久状态和短会话实现。 |
-| 追加与退回 | [工作约定](https://github.com/deepseek-ai/dsh-superagent-prototype/blob/8c32a9dc5d72c033816c6a8110b37f40cf94fba4/prompts/work.md#L8)让 Worker 先判断已归属消息。[Worker 工具](https://github.com/deepseek-ai/dsh-superagent-prototype/blob/8c32a9dc5d72c033816c6a8110b37f40cf94fba4/src/app/tools/executor.ts#L66)可退回越界消息。Core [按消息和工单限制退回](../packages/core/src/core/evals.ts#L177)，[禁止再挂回原单](../packages/core/src/core/engine.ts#L109)。 | “交还路由”处理请求归属。“转交角色”处理工单内部的职责。两者必须分开。 |
+| 追加与退回 | [工作约定](https://github.com/deepseek-ai/dsh-superagent-prototype/blob/8c32a9dc5d72c033816c6a8110b37f40cf94fba4/prompts/work.md#L8)让 Worker 先判断已归属消息。[Worker 工具](https://github.com/deepseek-ai/dsh-superagent-prototype/blob/8c32a9dc5d72c033816c6a8110b37f40cf94fba4/src/app/tools/executor.ts#L66)可退回越界消息。Core [按消息和工单限制退回](../../packages/core/src/core/evals.ts#L177)，[禁止再挂回原单](../../packages/core/src/core/engine.ts#L109)。 | “交还路由”处理请求归属。“转交角色”处理工单内部的职责。两者必须分开。 |
 | 人工决策与回报 | [handoff 约定](https://github.com/deepseek-ai/dsh-superagent-prototype/blob/8c32a9dc5d72c033816c6a8110b37f40cf94fba4/prompts/handoff-worker.md#L1)和[report 工具](https://github.com/deepseek-ai/dsh-superagent-prototype/blob/8c32a9dc5d72c033816c6a8110b37f40cf94fba4/src/app/tools/executor.ts#L75)区分进度、明确的人类问题、答案和完成报告。[范围约定](https://github.com/deepseek-ai/dsh-superagent-prototype/blob/8c32a9dc5d72c033816c6a8110b37f40cf94fba4/prompts/team/scope.md#L16)区分状态询问、新线索和人工暂停。 | 问题有标识、来源及解除条件。普通追问不会自动解除暂停。报告不应只有一段总结。 |
 
 **原版也有固定逻辑。** 它面向单仓库，包含固定准入、线程归属、交付规则、工具限制和生命周期。公开实现允许 Worker 使用子 Agent，不能由此认定它内置了我们要的跨项目版本化任务图、任意角色重组或独立验收系统。照搬原宿主既会带回额外依赖，也不能替代本项目的团队运行时。
 
 ### 为什么阶段验收通过，目标仍有缺口
 
-[最初设计](SuperAgent_Core_Extraction_Design_v0.1.md#L292)已经写明 Worker 每次唤醒可选择直接处理、出计划、修订、提问、提交验收或说明停止原因。[实施计划 M2、M3](SuperAgent_Implementation_Plan_v0.1.md#L75)实际把阶段门槛收敛为只读 Router、合法任务图、软件模板、并行与局部重做。验收没有要求“真实 Worker 看见中间结论后主动改变流程”。这里发生了目标与验收口径的偏移。
+[最初设计](Core_Extraction_Design.md#L294)已经写明 Worker 每次唤醒可选择直接处理、出计划、修订、提问、提交验收或说明停止原因。[实施计划 M2、M3](M0_M6_Implementation.md#L77)实际把阶段门槛收敛为只读 Router、合法任务图、软件模板、并行与局部重做。验收没有要求“真实 Worker 看见中间结论后主动改变流程”。这里发生了目标与验收口径的偏移。
 
 | 已有证据 | 能证明 | 仍待证明 |
 |---|---|---|
-| [M0](../reports/m0/reuse-decision.md) / [M1](../reports/m1/verification.md) | 核心复用、单机隔离、事务、恢复 | AI 判断工单归属、持续负责工单 |
-| [M2](../reports/m2/verification.md) / [M3](../reports/m3/verification.md) | Codex 在限定输入上真实执行，模板可并行、重规划、恢复 | 模型自主出图和决定转接。M3 报告已列明使用确定性选择规则 |
-| [M4](../reports/m4/verification.md) | 真实 Codex 交付两仓补丁，程序独立复核 | [实测请求](../apps/host/tests/delivery-fixture.mts#L17)已指定两个 same.txt 和应写入的完整 JSON，[演练](../apps/host/delivery-demo.mjs#L13)主动发起验收。不能据此推断自主定位问题、设计方案或运行项目测试 |
-| [M5](../reports/m5/verification.md) / [M6](../reports/m6/verification.md) / [主动推进](../reports/m6/progress/verification.md) | 本机 SSH 恢复、知识溯源、按开关执行验收与返工。最后一次归档全量 370 项通过 | AI 根据证据选择是否部署、修复、回滚或改计划。370 是回归用例总数，不能作为自主程度指标 |
+| [M0](../../reports/m0/reuse-decision.md) / [M1](../../reports/m1/verification.md) | 核心复用、单机隔离、事务、恢复 | AI 判断工单归属、持续负责工单 |
+| [M2](../../reports/m2/verification.md) / [M3](../../reports/m3/verification.md) | Codex 在限定输入上真实执行，模板可并行、重规划、恢复 | 模型自主出图和决定转接。M3 报告已列明使用确定性选择规则 |
+| [M4](../../reports/m4/verification.md) | 真实 Codex 交付两仓补丁，程序独立复核 | [实测请求](../../apps/host/tests/delivery-fixture.mts#L17)已指定两个 same.txt 和应写入的完整 JSON，[演练](../../apps/host/delivery-demo.mjs#L13)主动发起验收。不能据此推断自主定位问题、设计方案或运行项目测试 |
+| [M5](../../reports/m5/verification.md) / [M6](../../reports/m6/verification.md) / [主动推进](../../reports/m6/progress/verification.md) | 本机 SSH 恢复、知识溯源、按开关执行验收与返工。最后一次归档全量 370 项通过 | AI 根据证据选择是否部署、修复、回滚或改计划。370 是回归用例总数，不能作为自主程度指标 |
 
 ## 三、固定流程与决策清单
 
@@ -51,47 +53,47 @@
 
 | 编号 | 当前决定与源码 | 影响和处理建议 |
 |---|---|---|
-| A1 | [提交协议](../apps/host/src/commands/protocol.ts#L129)和[绑定](../apps/host/src/intake/router.ts#L56)通过是否给 workflow 预先选择单执行器或团队。团队模式限定 auto、direct、software、summary，需明确项目或个人范围、仓库列表，写任务绑定文件。 | **拆分**。用户应可只提供目标与允许范围。操作方式和实际用到哪些仓库由 Worker 选择。保留显式命令、项目隔离和写入上限。 |
-| A2 | [resolveScope](../apps/host/src/intake/router.ts#L26)按 ID、别名、来源、仓库精确过滤。候选不唯一等待澄清。同项目同线程复用已有绑定。 | **保留并补充**。显式定位优先，Router 可解释歧义、提出候选，不能猜测后读取仓库。跨项目新需求只带用户原文重新定界。 |
-| A3 | [Host](../apps/host/src/commands/host.ts#L68)的准入只认当前同步 routing 上下文，禁用推断并固定 revalidate 为 false。[route](../apps/host/src/commands/host.ts#L183)按订阅挂接，遇到新单同步确认候选并决定 accept，标题截取前 80 字。 | **拆分**。明确建单可直达。模糊自然语言应允许判断新建、挂接或澄清。异步结果返回时原上下文已清空，必须改为持久评估凭据并重验。 |
-| A4 | [FakeAssessor、FakeExecutor、FakeOutbox](../packages/storage/src/ports.ts#L55)负责写队列。[Dispatcher](../apps/host/src/execution/dispatcher.ts#L73)直接跳过 assess，send 写本地回执。另一个 [AdvisoryRouter](../apps/host/src/intake/advisory.ts#L18)单独产生 evalId，只接收 submit 或 clarify，结果存为建议。 | **拆分**。端口名含 Fake 不代表所有任务都在模拟。真正缺失的是从 Core 候选到 AI、再回到同一候选的决策通道。复用队列，隔离观察与正式决策。 |
-| A5 | [引擎与权限](../apps/host/src/intake/registry.ts#L204)默认 fake，无项目只支持 fake。[接管入口](../apps/host/src/commands/host.ts#L355)排除团队。[单任务切换](../apps/host/src/execution/dispatcher.ts#L200)由命令发起，按错误类别限制。 | **拆分**。保留人工指定、禁止绕开认证或额度。允许 Worker 在已授权且实测的候选内选引擎。无项目真实 AI 需独立的无仓库权限配置。 |
+| A1 | [提交协议](../../apps/host/src/commands/protocol.ts#L129)和[绑定](../../apps/host/src/intake/router.ts#L56)通过是否给 workflow 预先选择单执行器或团队。团队模式限定 auto、direct、software、summary，需明确项目或个人范围、仓库列表，写任务绑定文件。 | **拆分**。用户应可只提供目标与允许范围。操作方式和实际用到哪些仓库由 Worker 选择。保留显式命令、项目隔离和写入上限。 |
+| A2 | [resolveScope](../../apps/host/src/intake/router.ts#L26)按 ID、别名、来源、仓库精确过滤。候选不唯一等待澄清。同项目同线程复用已有绑定。 | **保留并补充**。显式定位优先，Router 可解释歧义、提出候选，不能猜测后读取仓库。跨项目新需求只带用户原文重新定界。 |
+| A3 | [Host](../../apps/host/src/commands/host.ts#L68)的准入只认当前同步 routing 上下文，禁用推断并固定 revalidate 为 false。[route](../../apps/host/src/commands/host.ts#L183)按订阅挂接，遇到新单同步确认候选并决定 accept，标题截取前 80 字。 | **拆分**。明确建单可直达。模糊自然语言应允许判断新建、挂接或澄清。异步结果返回时原上下文已清空，必须改为持久评估凭据并重验。 |
+| A4 | [FakeAssessor、FakeExecutor、FakeOutbox](../../packages/storage/src/ports.ts#L55)负责写队列。[Dispatcher](../../apps/host/src/execution/dispatcher.ts#L73)直接跳过 assess，send 写本地回执。另一个 [AdvisoryRouter](../../apps/host/src/intake/advisory.ts#L18)单独产生 evalId，只接收 submit 或 clarify，结果存为建议。 | **拆分**。端口名含 Fake 不代表所有任务都在模拟。真正缺失的是从 Core 候选到 AI、再回到同一候选的决策通道。复用队列，隔离观察与正式决策。 |
+| A5 | [引擎与权限](../../apps/host/src/intake/registry.ts#L204)默认 fake，无项目只支持 fake。[接管入口](../../apps/host/src/commands/host.ts#L355)排除团队。[单任务切换](../../apps/host/src/execution/dispatcher.ts#L200)由命令发起，按错误类别限制。 | **拆分**。保留人工指定、禁止绕开认证或额度。允许 Worker 在已授权且实测的候选内选引擎。无项目真实 AI 需独立的无仓库权限配置。 |
 
 ### 规划、角色和能力
 
 | 编号 | 当前决定与源码 | 影响和处理建议 |
 |---|---|---|
-| B1 | [propose](../apps/host/src/team/worker.ts#L32)按仓库数量和“汇总、整理、summarize”关键词选流程。[start](../apps/host/src/team/runtime.ts#L47)立即记录 planned。 | **交给 AI**。先判断是否需要补资料、直接回答、安排一次调查或生成协作计划。仓库数量只能说明可用范围。 |
-| B2 | [计划构造](../apps/host/src/team/worker.ts#L75)固定 answer、extract → summary，或 requirements → rules → assessment → 各仓实现 → integration。连状态恢复与重连语义也在模板中。 | **交给 AI**。把示例需求移回测试资料。研发方法作为按需参考。允许只规划到下一个需要判断的节点。 |
-| B3 | [一个仓库一个 owner](../apps/host/src/team/worker.ts#L89)，角色职责只写负责哪个仓库。[校验](../apps/host/src/team/contracts.ts#L176)限同一引擎且角色工具为空。[运行输入](../apps/host/src/team/runtime.ts#L182)未单列角色职责，并固定使用绑定引擎。 | **拆分**。AI 按职责和成果分工。一个仓库可有多个只读专业角色，一个角色可比较多份经授权资料。运行时须落实逐角色权限、引擎和上下文。 |
-| B4 | [Skill 发现与激活](../apps/host/src/team/worker.ts#L8)从打包目录取版本、摘要，模板指定每个任务的单个 Skill。[现有七项](../apps/host/skills)是简短指令。 | **拆分**。保留版本和摘要校验，给 Worker 能力目录、适用条件与成本，允许按需选择零项或多项。不能把“发现了 Skill”当作已执行完整设计方法。 |
-| B5 | [计划约束](../apps/host/src/team/contracts.ts#L156)最多 24 个节点、32 轮，每节点预算 1，直接模式只能一项。[Gateway](../apps/host/src/gateway/gateway.ts#L57)默认并发 2、超时 120 秒，8 轮限制针对 worker 类型，严格金额预算尚不支持。 | **保留并补齐**。资源上限可以配置。新增规划、读取、评审和纠错都必须单独计量并受总预算约束，模型不能自己增加预算。 |
-| B6 | [revise](../apps/host/src/team/contracts.ts#L249)在 plan 模式能新增任务、修改部分字段、追加依赖并计算下游。不能从 direct 升级、增删角色、撤掉任务、移除旧依赖或改派已有角色。 | **拆分**。支持版本化增补、改派、替代与停用。删除业务依赖须说明替代依据，授权边界与强制验收依赖不可移除。保留旧图、产物及失效依据。 |
+| B1 | [propose](../../apps/host/src/team/worker.ts#L32)按仓库数量和“汇总、整理、summarize”关键词选流程。[start](../../apps/host/src/team/runtime.ts#L47)立即记录 planned。 | **交给 AI**。先判断是否需要补资料、直接回答、安排一次调查或生成协作计划。仓库数量只能说明可用范围。 |
+| B2 | [计划构造](../../apps/host/src/team/worker.ts#L75)固定 answer、extract → summary，或 requirements → rules → assessment → 各仓实现 → integration。连状态恢复与重连语义也在模板中。 | **交给 AI**。把示例需求移回测试资料。研发方法作为按需参考。允许只规划到下一个需要判断的节点。 |
+| B3 | [一个仓库一个 owner](../../apps/host/src/team/worker.ts#L89)，角色职责只写负责哪个仓库。[校验](../../apps/host/src/team/contracts.ts#L176)限同一引擎且角色工具为空。[运行输入](../../apps/host/src/team/runtime.ts#L182)未单列角色职责，并固定使用绑定引擎。 | **拆分**。AI 按职责和成果分工。一个仓库可有多个只读专业角色，一个角色可比较多份经授权资料。运行时须落实逐角色权限、引擎和上下文。 |
+| B4 | [Skill 发现与激活](../../apps/host/src/team/worker.ts#L8)从打包目录取版本、摘要，模板指定每个任务的单个 Skill。[现有七项](../../apps/host/skills)是简短指令。 | **拆分**。保留版本和摘要校验，给 Worker 能力目录、适用条件与成本，允许按需选择零项或多项。不能把“发现了 Skill”当作已执行完整设计方法。 |
+| B5 | [计划约束](../../apps/host/src/team/contracts.ts#L156)最多 24 个节点、32 轮，每节点预算 1，直接模式只能一项。[Gateway](../../apps/host/src/gateway/gateway.ts#L57)默认并发 2、超时 120 秒，8 轮限制针对 worker 类型，严格金额预算尚不支持。 | **保留并补齐**。资源上限可以配置。新增规划、读取、评审和纠错都必须单独计量并受总预算约束，模型不能自己增加预算。 |
+| B6 | [revise](../../apps/host/src/team/contracts.ts#L249)在 plan 模式能新增任务、修改部分字段、追加依赖并计算下游。不能从 direct 升级、增删角色、撤掉任务、移除旧依赖或改派已有角色。 | **拆分**。支持版本化增补、改派、替代与停用。删除业务依赖须说明替代依据，授权边界与强制验收依赖不可移除。保留旧图、产物及失效依据。 |
 
 ### 分派、转接和中途干预
 
 | 编号 | 当前决定与源码 | 影响和处理建议 |
 |---|---|---|
-| C1 | [网关输出](../apps/host/src/gateway/adapters.ts#L26)为 summary 与 replacement，摘要最多 2048 字符，替换最多 65536 字节。[CLI 适配](../apps/host/src/gateway/adapters.ts#L89)使用临时会话并限制工具。[单任务](../apps/host/src/execution/dispatcher.ts#L265)也只接收受限输入和文件。 | **拆分**。按调用用途定义路由、规划、专业回报、评审等不同结果协议。保持沙箱。受控读取、测试等通过宿主代理，避免开放任意命令。 |
-| C2 | [候选文件](../apps/host/src/execution/candidate.ts#L8)是一个授权文本文件。[角色工作区](../apps/host/src/team/runtime.ts#L115)沿用同一相对路径。[提交条件](../apps/host/src/commands/protocol.ts#L174)写任务必须给 file。 | **拆分**。在允许清单内先读后提议文件集，按基线生成多文件差异。暂不支持的能力须明确告知，不能假设模型读过完整仓库。 |
-| C3 | [依赖与输入](../apps/host/src/team/contracts.ts#L213)必须是相同集合。[交接构造](../apps/host/src/team/runtime.ts#L141)把 requiredChecks 当作未决项，把下游目标当作下一步。[下游实际输入](../apps/host/src/team/runtime.ts#L202)提供前序摘要、引用及当前文件。 | **交给 AI 并校验**。现有交接能追踪来源，但缺少发送方意图、接收方判断和补件机制。将先后顺序与允许读取哪些证据分开。 |
-| C4 | [成功回调](../apps/host/src/team/runtime.ts#L314)先生成 pending 检查，[团队状态](../apps/host/src/team/journal.ts#L98)进入 review。[调度](../apps/host/src/team/runtime.ts#L363)只需前置节点进入 review 即可继续。 | **拆分，优先解决**。区分“产生结果”“同意作为下游输入”“独立验收已通过”。有阻塞、歧义或关键评审的分支要等负责人裁决。不能把模型在摘要里的反对意见当作放行。 |
-| C5 | [追加输入](../apps/host/src/team/runtime.ts#L87)只在团队 review 时处理，统一拼入第一个任务目标，触发下游重算。当前宿主未调用 Core 的 handback。 | **交给 AI**。进度问题只读答复，补充要求定位受影响节点，越界新需求退回，澄清答复关联具体问题。工作中和阻塞时都能收件。 |
-| C6 | [执行错误](../apps/host/src/team/runtime.ts#L250)记录失败并报告 blocked。[事件投影](../apps/host/src/team/journal.ts#L103)任一失败阻塞团队新派发。[末节点汇报](../apps/host/src/team/runtime.ts#L325)拼接叶节点摘要，截断后报告 waiting、回复并结束本轮。 | **拆分**。运行异常仍须分类和对账，业务失败应唤醒负责人判断局部补救、转交、继续无关支线或提问。最终由负责人综合证据回答原目标。 |
-| C7 | [重规划来源](../apps/host/src/team/runtime.ts#L60)按 triggerId 是否存在记为 worker 或 operator。[程序返工](../apps/host/src/delivery/manager.ts#L233)传入证据指纹但未传 triggerId。 | **保留追溯并修正归因**。自动返工可能记成 operator，模板规划记成 worker。必须分别记录模型、用户、模板、策略、执行宿主和原始原因，禁止仅靠标签证明 AI 自主。 |
+| C1 | [网关输出](../../apps/host/src/gateway/adapters.ts#L26)为 summary 与 replacement，摘要最多 2048 字符，替换最多 65536 字节。[CLI 适配](../../apps/host/src/gateway/adapters.ts#L89)使用临时会话并限制工具。[单任务](../../apps/host/src/execution/dispatcher.ts#L265)也只接收受限输入和文件。 | **拆分**。按调用用途定义路由、规划、专业回报、评审等不同结果协议。保持沙箱。受控读取、测试等通过宿主代理，避免开放任意命令。 |
+| C2 | [候选文件](../../apps/host/src/execution/candidate.ts#L8)是一个授权文本文件。[角色工作区](../../apps/host/src/team/runtime.ts#L115)沿用同一相对路径。[提交条件](../../apps/host/src/commands/protocol.ts#L174)写任务必须给 file。 | **拆分**。在允许清单内先读后提议文件集，按基线生成多文件差异。暂不支持的能力须明确告知，不能假设模型读过完整仓库。 |
+| C3 | [依赖与输入](../../apps/host/src/team/contracts.ts#L213)必须是相同集合。[交接构造](../../apps/host/src/team/runtime.ts#L141)把 requiredChecks 当作未决项，把下游目标当作下一步。[下游实际输入](../../apps/host/src/team/runtime.ts#L202)提供前序摘要、引用及当前文件。 | **交给 AI 并校验**。现有交接能追踪来源，但缺少发送方意图、接收方判断和补件机制。将先后顺序与允许读取哪些证据分开。 |
+| C4 | [成功回调](../../apps/host/src/team/runtime.ts#L314)先生成 pending 检查，[团队状态](../../apps/host/src/team/journal.ts#L98)进入 review。[调度](../../apps/host/src/team/runtime.ts#L363)只需前置节点进入 review 即可继续。 | **拆分，优先解决**。区分“产生结果”“同意作为下游输入”“独立验收已通过”。有阻塞、歧义或关键评审的分支要等负责人裁决。不能把模型在摘要里的反对意见当作放行。 |
+| C5 | [追加输入](../../apps/host/src/team/runtime.ts#L87)只在团队 review 时处理，统一拼入第一个任务目标，触发下游重算。当前宿主未调用 Core 的 handback。 | **交给 AI**。进度问题只读答复，补充要求定位受影响节点，越界新需求退回，澄清答复关联具体问题。工作中和阻塞时都能收件。 |
+| C6 | [执行错误](../../apps/host/src/team/runtime.ts#L250)记录失败并报告 blocked。[事件投影](../../apps/host/src/team/journal.ts#L103)任一失败阻塞团队新派发。[末节点汇报](../../apps/host/src/team/runtime.ts#L325)拼接叶节点摘要，截断后报告 waiting、回复并结束本轮。 | **拆分**。运行异常仍须分类和对账，业务失败应唤醒负责人判断局部补救、转交、继续无关支线或提问。最终由负责人综合证据回答原目标。 |
+| C7 | [重规划来源](../../apps/host/src/team/runtime.ts#L60)按 triggerId 是否存在记为 worker 或 operator。[程序返工](../../apps/host/src/delivery/manager.ts#L233)传入证据指纹但未传 triggerId。 | **保留追溯并修正归因**。自动返工可能记成 operator，模板规划记成 worker。必须分别记录模型、用户、模板、策略、执行宿主和原始原因，禁止仅靠标签证明 AI 自主。 |
 
 ### 验收、交付、运维和记忆
 
 | 编号 | 当前决定与源码 | 影响和处理建议 |
 |---|---|---|
-| D1 | [候选组装](../apps/host/src/delivery/verify.ts#L51)要求每个绑定仓库有 equals 规则、恰好一个写节点及非空补丁。[独立子进程](../apps/host/src/delivery/verify.ts#L158)比较文本或 JSON 路径的值与常量或另一仓库。 | **拆分**。现有规则检查有效，仍保留为一种验证器。分离可读仓库、实际写入仓库和验收对象，增加项目测试、契约检查、报告引用检查与独立评审。只读任务不能被迫制造补丁。 |
-| D2 | [失败处理](../apps/host/src/delivery/manager.ts#L214)依据 matchesRepo 区分两类失败，把规则提示拼回同仓写者。重复失败或超过[配置上限 0–2](../apps/host/src/intake/registry.ts#L165)转人工。 | **交给 AI 判断返工层级**。可能是需求歧义、契约错误、实现错误、验证环境异常或检查本身有争议。保留上限、重复检测与独立复验，禁止自动修改标准使结果通过。 |
-| D3 | [next](../apps/host/src/delivery/manager.ts#L111)按状态映射 wait、review、verify 等动作。[advance 与 drain](../apps/host/src/delivery/manager.ts#L296)轮询、去重、按授权验收及复验。 | **保留状态查询，分离业务决策**。查询显示系统允许的动作、阻塞事实和 Worker 最近一次已提交决定。自动化开关是动作上限，不能替代对任务是否准备好的判断。 |
-| D4 | [本地交付](../apps/host/src/delivery/manager.ts#L254)确认包和回执后报告 ready。[Core](../packages/core/src/core/assignments.ts#L128)无跟随线程时可能直接结束工单。[远程动作](../apps/host/src/remote/manager.ts#L74)依赖已交付证据，由单独命令驱动。 | **拆分**。若用户目标包含测试环境联调，把本地制品就绪设为中间里程碑，远程结果参与最终验收。若只交补丁，则保持本地完成。旧单的交付含义不变。 |
-| D5 | [远程策略](../apps/host/src/remote/policy.ts#L5)限定操作与测试目标。[远程队列](../apps/host/src/remote/manager.ts#L94)要求锁、传输记录及回滚依据。[检查结果](../apps/host/src/remote/result.ts#L55)区分已应用、健康与业务通过。 | **保留操作协议**。把失败证据交给 Worker 提出调查、修复、暂停或回滚建议。部署、回滚分别授权。结果未知只对账，禁止模型推测成功或自行重放。 |
-| D6 | [知识注入](../apps/host/src/team/runtime.ts#L172)只在有仓库且授权的执行节点发生。[检索](../apps/host/src/knowledge/search.ts#L4)按词和汉字相邻字匹配，[最多五条](../apps/host/src/knowledge/index.ts#L308)。[经验](../apps/host/src/knowledge/index.ts#L75)按规则、提示和验收结果拼装。 | **拆分**。规划前允许按需检索。规则型历史作为事实保留，AI 另提原因、适用条件和反例，注明推断与证据。引用过期检查、权限、写入同意仍由宿主执行。 |
+| D1 | [候选组装](../../apps/host/src/delivery/verify.ts#L51)要求每个绑定仓库有 equals 规则、恰好一个写节点及非空补丁。[独立子进程](../../apps/host/src/delivery/verify.ts#L158)比较文本或 JSON 路径的值与常量或另一仓库。 | **拆分**。现有规则检查有效，仍保留为一种验证器。分离可读仓库、实际写入仓库和验收对象，增加项目测试、契约检查、报告引用检查与独立评审。只读任务不能被迫制造补丁。 |
+| D2 | [失败处理](../../apps/host/src/delivery/manager.ts#L214)依据 matchesRepo 区分两类失败，把规则提示拼回同仓写者。重复失败或超过[配置上限 0–2](../../apps/host/src/intake/registry.ts#L165)转人工。 | **交给 AI 判断返工层级**。可能是需求歧义、契约错误、实现错误、验证环境异常或检查本身有争议。保留上限、重复检测与独立复验，禁止自动修改标准使结果通过。 |
+| D3 | [next](../../apps/host/src/delivery/manager.ts#L111)按状态映射 wait、review、verify 等动作。[advance 与 drain](../../apps/host/src/delivery/manager.ts#L296)轮询、去重、按授权验收及复验。 | **保留状态查询，分离业务决策**。查询显示系统允许的动作、阻塞事实和 Worker 最近一次已提交决定。自动化开关是动作上限，不能替代对任务是否准备好的判断。 |
+| D4 | [本地交付](../../apps/host/src/delivery/manager.ts#L254)确认包和回执后报告 ready。[Core](../../packages/core/src/core/assignments.ts#L128)无跟随线程时可能直接结束工单。[远程动作](../../apps/host/src/remote/manager.ts#L74)依赖已交付证据，由单独命令驱动。 | **拆分**。若用户目标包含测试环境联调，把本地制品就绪设为中间里程碑，远程结果参与最终验收。若只交补丁，则保持本地完成。旧单的交付含义不变。 |
+| D5 | [远程策略](../../apps/host/src/remote/policy.ts#L5)限定操作与测试目标。[远程队列](../../apps/host/src/remote/manager.ts#L94)要求锁、传输记录及回滚依据。[检查结果](../../apps/host/src/remote/result.ts#L55)区分已应用、健康与业务通过。 | **保留操作协议**。把失败证据交给 Worker 提出调查、修复、暂停或回滚建议。部署、回滚分别授权。结果未知只对账，禁止模型推测成功或自行重放。 |
+| D6 | [知识注入](../../apps/host/src/team/runtime.ts#L172)只在有仓库且授权的执行节点发生。[检索](../../apps/host/src/knowledge/search.ts#L4)按词和汉字相邻字匹配，[最多五条](../../apps/host/src/knowledge/index.ts#L308)。[经验](../../apps/host/src/knowledge/index.ts#L75)按规则、提示和验收结果拼装。 | **拆分**。规划前允许按需检索。规则型历史作为事实保留，AI 另提原因、适用条件和反例，注明推断与证据。引用过期检查、权限、写入同意仍由宿主执行。 |
 
-**不应移交给模型的部分**包括指令身份、项目与资源授权、撤权、暂停和人工停止、幂等、锁、事件顺序、版本冲突、依赖环检测、预算、隔离、文件与证据摘要、强制检查、未知结果对账。测试中的[固定模拟引擎](../apps/host/src/team/fake.ts)和[故障脚本](../examples/m3/recall.mjs)继续用于回归，单独标注模拟来源。业务样例留在测试和可选方法库。
+**不应移交给模型的部分**包括指令身份、项目与资源授权、撤权、暂停和人工停止、幂等、锁、事件顺序、版本冲突、依赖环检测、预算、隔离、文件与证据摘要、强制检查、未知结果对账。测试中的[固定模拟引擎](../../apps/host/src/team/fake.ts)和[故障脚本](../../examples/m3/recall.mjs)继续用于回归，单独标注模拟来源。业务样例留在测试和可选方法库。
 
 ## 四、目标架构与决策权限
 
@@ -113,8 +115,8 @@
 ### 4.2 每轮只解决当前需要判断的问题
 
 1. **收件与定位。** 明确的 status、pause、cancel 等走本地命令。对自然语言，先确定可见范围。归属不清只给候选摘要，先澄清再开放资料。已有订阅的消息优先交对应 Worker，避免 Router 和 Worker 双方同时处理。
-2. **Router 处理未归属请求。** 保留 Core 评估身份。把候选、策略版本、允许目标和截止条件持久化，事务提交后派发。实际送达才调用 candidateDelivered。定期推进 evaluateDue，另设未送达超时，因 [Core 不让未送达的评估过期](../packages/core/src/core/engine.ts#L69)。提交时重新核验 evalId、候选集合、策略和目标绑定。宿主的临时 routing 变量不能跨这次等待。项目歧义保留在 Intake 层，不创建虚假 Assignment。
-3. **建立负责人。** Executor 先持久化可收件的工单控制器，再确认一次 assignmentStarted。按[原设计](SuperAgent_Core_Extraction_Design_v0.1.md#L164)，每次规划、执行、评审各有独立 runId。负责人逻辑连续，允许每次以短会话从证据恢复。避免依赖供应商会话转移。
+2. **Router 处理未归属请求。** 保留 Core 评估身份。把候选、策略版本、允许目标和截止条件持久化，事务提交后派发。实际送达才调用 candidateDelivered。定期推进 evaluateDue，另设未送达超时，因 [Core 不让未送达的评估过期](../../packages/core/src/core/engine.ts#L69)。提交时重新核验 evalId、候选集合、策略和目标绑定。宿主的临时 routing 变量不能跨这次等待。项目歧义保留在 Intake 层，不创建虚假 Assignment。
+3. **建立负责人。** Executor 先持久化可收件的工单控制器，再确认一次 assignmentStarted。按[原设计](Core_Extraction_Design.md#L166)，每次规划、执行、评审各有独立 runId。负责人逻辑连续，允许每次以短会话从证据恢复。避免依赖供应商会话转移。
 4. **获取信息或作决定。** Worker 先看任务卡片，再按需请求授权范围内的目录、文件片段、知识引用或历史产物。若信息充足，可回答、委派、创建或修订计划。缺的若是可自行查证的事实，先查证。缺的是用户偏好、权限或不可逆决定，才提问。
 5. **校验和执行。** 宿主检查计划、依赖、职责、写集、版本、预算和强制检查。只执行已提交决定。纯计算、读文件、启动验证等由登记工具处理。无效提案返回具体拒绝原因和可修正字段，有限次修正仍失败则挂起，保留现场。
 6. **回报与推进。** 角色完成、阻塞、请求转交、用户补充、独立检查失败等均形成有来源的事件。事件触发已批准的无歧义后续步骤，或唤醒 Worker 作下一次判断。等待期间释放推理槽位，无变化不反复询问模型。

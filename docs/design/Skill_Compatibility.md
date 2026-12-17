@@ -1,7 +1,7 @@
 # Super Agent Skill 兼容专项设计 V0.1
 
 日期：2026-12-14｜状态：设计草案，待双引擎实测
-关联：总体架构 V0.3、软件开发 Workflow V0.1、DeepSeek 源码复用评估 V0.1。
+关联文档包括[总体架构](../Architecture.md)、[软件开发工作流](Software_Development.md)和[会话适配](A1_Sessions.md)。
 
 ## 1. 目标与范围
 

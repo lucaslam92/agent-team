@@ -1,6 +1,6 @@
 # 方案 A · 用 Codex App Server 运行 SuperAgent 的智能协作
 
-2026-12-17 · V0.2 设计评审稿 · [分阶段实施与验收计划](SuperAgent_Plan_A_Implementation_v0.2.md) · [上一版](SuperAgent_Plan_A_Feasibility_v0.1.md) · [现状决策复核](SuperAgent_AI_Decision_Review_v0.1.md)
+2026-12-17 · V0.2 设计评审稿 · [分阶段实施与验收计划](Implementation_Plan.md) · [各环节详细设计](README.md#各环节详细设计) · [现状决策复核](archive/AI_Decision_Review.md)
 
 ## 1. 选型结论
 
@@ -46,7 +46,7 @@
                     │                 ▲
          候选、工单输入、子任务结果      │ 业务工具处理器与独立验收
                     ▼                 │
-         会话适配器 ←── 本机 stdio ──→ codex app-server
+         AgentSession → CodexSessionAdapter ←─ stdio ─→ codex app-server
                   ├─ Router thread      判断归属、澄清、答复
                   ├─ Worker thread      持续负责一张工单
                   └─ 子任务 threads     只接收授权的任务和资料
@@ -54,7 +54,9 @@
                  受控资料、候选变更、验证、证据
 ```
 
-图中 thread 是逻辑归属。物理进程按信任范围和能力隔离。原型先用独立进程和独立工作目录隔开角色，用完可卸载并恢复 thread。实测隔离、停止及资源成本后再考虑池化。CLI 自行管理认证，宿主只读账号类型与额度信号。禁止把凭据、全量环境、个人聊天或其他项目会话交给模型。
+图中展示[总体架构第 6 节](Architecture.md#6-多执行引擎)的首期 Codex 路径。`codex app-server` 是 Codex CLI 自带的服务模式。后续由宿主通过并列的 `ClaudeSessionAdapter` 管理 Claude Code CLI，复用相同的业务工具处理器。Router、Worker 和受托 Agent 都通过 `AgentSession` 使用各自获准的引擎。
+
+图中 thread 是逻辑归属。物理进程按信任范围和能力隔离。原型先用独立进程和独立工作目录隔开角色，用完可卸载并恢复 thread。实测隔离、停止及资源成本后再考虑池化。CLI 自行管理认证，宿主核验账号归属、套餐和额度，只保存脱敏依据。禁止把凭据、全量环境、个人聊天或其他项目会话交给模型。
 
 | 场景 | AI 决定 | 程序负责 |
 |---|---|---|
@@ -78,7 +80,7 @@
 
 现有 [Host 入口](../apps/host/src/commands/host.ts#L68) 绑定 FakeAssessor、FakeExecutor、FakeOutbox，且[同步接受分支](../apps/host/src/commands/host.ts#L215)使用短生命周期的 this.routing。异步 AI 回包时这个变量已经清空。新入口必须先持久化请求、来源身份、候选项目范围和策略版本，待决定时重验，在 prepareTicket 内原子保存绑定。项目绑定限定访问范围，不能据此直接决定工单。
 
-**多项目要防止误合并。** [Evals](../packages/core/src/core/evals.ts#L20) 按来源主线程汇集待评估消息。不能把所有本地输入共用一个线程键，也不能把 Codex 的会话 ID 当作来源线程键。独立请求分配各自的来源键，明确回复保留父消息与来源关系。对同一批次的歧义请求，先核对全部成员和授权范围。若只针对其中一条提问，不得用整批 ignore 吞掉其他请求。需要时先分离待澄清请求再进入评估，或者对整批建立可逐条追溯的澄清记录。
+**多项目要防止误合并。** [Evals](../packages/core/src/core/evals.ts#L20) 按来源主线程汇集待评估消息。不能把所有本地输入共用一个线程键，也不能把 Codex 的会话 ID 当作来源线程键。独立请求分配各自的来源键，明确回复保留父消息与来源关系。对同一批次的歧义请求，先核对全部成员和授权范围。若只针对其中一条提问，不得用整批 ignore 吞掉其他请求。需要时先分离待澄清请求再进入评估，或者对整批建立可逐条追溯的澄清记录。跨项目退回后使用新的来源分支，停止前另验目标和意图。详见 [A2 路由和控制](design/A2_Routing.md)。
 
 ### 3.2 Worker 与子 Agent
 
@@ -99,7 +101,7 @@
 |---|---|---|
 | install、事件订阅 | 本机 stdio 双向 JSON-RPC，每条连接 initialize 一次，再发 initialized | 握手检查、并行处理服务端请求、请求超时、断线重连。等待模型响应时仍能答复工具和处理取消 |
 | ensure、角色模型 | thread/start、thread/resume | 用信任域与角色逻辑键查绑定。先验证账号、模型、cwd、sandbox、instructionSources 和策略摘要，再允许新一轮。找不到旧线程时进入恢复，不能静默空白重建 |
-| decorate、Prompt、Skill | 以 developerInstructions 装配审查过的角色指令，可选显式 Skill | 保存提示、工具和知识版本。原版按模型请求动态挂载的行为无法照搬。策略变更先在宿主撤权，必要时新建受限 thread 并交接 |
+| decorate、Prompt、Skill | 以 developerInstructions 装配审查过的角色指令，可选显式 Skill | 保存提示、工具和知识版本。原版按模型请求动态挂载的行为无法照搬。策略变更先在宿主撤权，可见范围缩小时封存旧 thread，按 [A0](design/A0_Isolation.md) 受控交接 |
 | prompt(queue) | 持久收件箱，空闲时 turn/start | 一个 thread 同时只发一个主 turn。受理和已读分别处理。未关联的服务事件只记账 |
 | prompt(steer) | turn/steer 带 expectedTurnId | 追加不产生新的 turn/started。若轮次已结束，确认未接收后转下一轮。超时先对账。权限、模型、工作区变化不能靠 steer 生效 |
 | inject、notice | 先保存不唤醒的通知，在下次输入合并。可另测 thread/inject_items | 该接口会写入模型可见历史且不启动 turn。严禁把外部材料拼成高权限指令。需要决策的子任务结果必须能唤醒父会话 |
@@ -111,7 +113,7 @@
 **如何认定读到了输入。** [Core](../packages/core/src/core/assignments.ts#L31) 区分 assignmentStarted、inputsDelivered、inputsRead 和 turnEnded。原版有 DSH 专属消息来源与 inbox 事件。本机协议没有证明上述语义一一对应。拟采用以下保守规则。
 
 1. 落库后再投递。首次任务卡与后续输入分开编号，避免把首条目标当追加再发。收到匹配的启动或追加受理证据后，按当前责任期幂等确认启动和送达。候选在此时调用 candidateDelivered，未发出时不计评估超时。
-2. 原型先用显式输入确认工具，或让后续业务工具携带已处理输入标识。宿主核验这些标识确已送入同一会话及责任期，再记录 inputsRead。确认记录只表示会话已处理，不能证明理解正确。原版 ack 会产生用户可见回复，禁止拿它充当内部已读。
+2. 原型先用显式输入确认工具，或让后续业务工具携带已处理输入标识。宿主核验这些标识确已送入同一会话及责任期，再记录 inputsRead。确认记录只表示会话已处理，不能证明理解正确。原版 ack 会产生用户可见回复，禁止拿它充当内部已读。按 [A3](design/A3_Delegation.md) 保证已读早于报告，覆盖同毫秒结案。
 3. 工具回调可能早于 turn/start 的响应。用持久的待启动记录关联首个可信 turn 事件，绑定成功后再允许业务调用。进程丢失、响应不明时先读历史。缺证据则冻结相关动作。不能只靠最后一段自然语言推定已经执行。
 4. 用户消息、宿主通知、子任务结果、知识摘录分别标记真实来源。只有经入口认证的用户输入可以形成授权。子级输出即使写着“用户已同意”也不扩大权限。
 
@@ -146,7 +148,7 @@
 
 - [原版会话](https://github.com/deepseek-ai/dsh-superagent-prototype/blob/8c32a9dc5d72c033816c6a8110b37f40cf94fba4/src/app/sessions.ts#L152)设置 danger-full-access，并依赖 DSH 的工具限制。此配置不得迁入 Codex。仅注册少数动态工具也不能保证内建 Shell、应用、插件、MCP、网络、子代理和仓库指令已禁用。核对有效配置，提供无仓库的隔离目录，实测拒绝旁路、文件越界及跨项目信息读取。只读沙箱仍可能允许读敏感文件。
 - [Assignments.report](../packages/core/src/core/assignments.ts#L95) 对没有 follows 的工单可能在 ready 时立即结束，dropped 也可终结。所有入口调用之前，在同一事务内核验当前 assignment、未读输入、未收回的写权限、候选摘要、验收和必要交付回执。模型提出 ready 时若条件不足，返回具体缺口供 Worker 决策，不写入终态。dropped 独立核验放弃依据，不能绕过验收伪装成功。
-- 诊断类任务依据可追溯报告、证据和范围核验，不要求产生代码。代码任务先独立验证并保存本地交付包回执，再请求关闭。用户最终答复由本地 Outbox 独立重试，避免要求关闭前先发送只有关闭后才允许的 result。交付或回复失败只补办对应动作。
+- 诊断类任务依据可追溯报告、证据和范围核验，不要求产生代码。代码任务先独立验证并保存本地交付包回执，再请求关闭。用户最终答复由本地 Outbox 独立重试，按[结果版本和收件分支](design/A5_Delivery.md)去重，保存首次正文。交付或回复失败只补办对应动作。
 
 ## 4. 持久化与故障恢复
 
@@ -178,8 +180,8 @@
 | M1 | [项目注册及权限](../apps/host/src/intake/registry.ts)、事务、请求去重、CLI 管理命令 | 替换一次性路由上下文、假端口和同步 accept。新任务接口可先返回 intakeId，再异步关联工单 |
 | M2 | [Gateway](../apps/host/src/gateway/gateway.ts)、监督、版本检查、证据和隔离测试 | [原适配器](../apps/host/src/gateway/adapters.ts#L66) 是临时 exec，不能直接承载持久会话。新增双向适配，重新验证[沙箱](../apps/host/src/gateway/sandbox.ts)对持久日志、登录刷新、受限工作区和取消的支持 |
 | M3 | [事件与回放](../apps/host/src/team/journal.ts)、角色约束、资源冲突和交接记录 | [propose](../apps/host/src/team/worker.ts#L32)、[replan / drain](../apps/host/src/team/runtime.ts#L60)、[Dispatcher](../apps/host/src/execution/dispatcher.ts#L379) 的自动业务推进不接新单。计划是 Worker 可修订的决定记录 |
-| M4 | [独立验收](../apps/host/src/delivery/verify.ts#L179)、指纹、授权、交付包与回执 | [自动返工与 advance](../apps/host/src/delivery/manager.ts#L233) 退出新模式。验收失败回送 Worker，只有获准的申请能执行 |
+| M4 | [独立验收](../apps/host/src/delivery/verify.ts#L179)、指纹、授权、交付包与回执 | [自动返工与 advance](../apps/host/src/delivery/manager.ts#L233) 退出新模式。验收失败回送 Worker。A5a 复用文本与 JSON 检查，A5b 的项目构建和测试独立验收 |
 | M5 | [远程模块](../apps/host/src/remote/manager.ts)和异常对账测试 | 默认不加载、不注册工具、不连接外部服务器。只复用未知状态与回滚设计经验 |
 | M6 | [知识来源与检索](../apps/host/src/knowledge/index.ts)、证据、过期与权限约束 | Worker 按需检索并注明依据。历史教训不得直接触发动作或授权。采纳前复核范围和版本 |
 
-**下一决策点**见[实施计划](SuperAgent_Plan_A_Implementation_v0.2.md)。只有真实工具往返、独立角色和证据驱动的决策通过后，才进入可写阶段。旧模式保留用于旧单和回退。
+**下一决策点**见[实施计划](Implementation_Plan.md)。只有真实工具往返、独立角色和证据驱动的决策通过后，才进入可写阶段。旧模式保留用于旧单和回退。

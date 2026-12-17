@@ -1,12 +1,16 @@
 # auto-dev-agent
 
-[M6 主动任务推进](reports/m6/progress/verification.md) 支持 `pnpm agentctl next --project A` 查看未结束团队工单的下一步。自动验收默认关闭，按[授权说明](docs/M6_operations.md#主动任务推进)启用后可衔接有限返工与本地交付。
+[文档导航](docs/README.md) · [总体架构](docs/Architecture.md) · [方案 A 技术设计](docs/Technical_Design.md) · [分阶段实施计划](docs/Implementation_Plan.md)
 
-[M6 项目知识与历史经验](reports/m6/verification.md) 已通过本机验收。用 `pnpm demo:m6` 复现版本化索引、交付经验沉淀、重启复用和过期检测。功能默认关闭，配置及 `--knowledge`、`--learn` 的用法见 [M6 运行手册](docs/M6_operations.md)。
+方案 A 处于设计阶段，首期计划用 Codex App Server 验证只读协作。下文的命令和验收结果适用于现有 M0～M6 宿主。
 
-[M5 远程工具与部署验证](reports/m5/verification.md) 已在隔离的本机 SSH 测试环境跑通制品传输、部署、健康与业务检查、异常对账及回滚。外部测试服务器尚未验收。默认不开启远程操作。配置授权、复现 `pnpm demo:m5` 和故障处理见 [M5 运行手册](docs/M5_operations.md)。
+[M6 主动任务推进](reports/m6/progress/verification.md) 支持 `pnpm agentctl next --project A` 查看未结束团队工单的下一步。自动验收默认关闭，按[授权说明](docs/operations/M6_operations.md#主动任务推进)启用后可衔接有限返工与本地交付。
 
-[M4 独立验收、返工与本地交付](reports/m4/verification.md) 已跑通双仓库样例和真实 Codex 任务。配置、交付核查和恢复见 [M4 运行手册](docs/M4_operations.md)。
+[M6 项目知识与历史经验](reports/m6/verification.md) 已通过本机验收。用 `pnpm demo:m6` 复现版本化索引、交付经验沉淀、重启复用和过期检测。功能默认关闭，配置及 `--knowledge`、`--learn` 的用法见 [M6 运行手册](docs/operations/M6_operations.md)。
+
+[M5 远程工具与部署验证](reports/m5/verification.md) 已在隔离的本机 SSH 测试环境跑通制品传输、部署、健康与业务检查、异常对账及回滚。外部测试服务器尚未验收。默认不开启远程操作。配置授权、复现 `pnpm demo:m5` 和故障处理见 [M5 运行手册](docs/operations/M5_operations.md)。
+
+[M4 独立验收、返工与本地交付](reports/m4/verification.md) 已跑通双仓库样例和真实 Codex 任务。配置、交付核查和恢复见 [M4 运行手册](docs/operations/M4_operations.md)。
 
 [M3 任务分工与重规划](reports/m3/verification.md) 已通过本机离线验收。宿主可以按依赖派发任务，跨仓库并行，保留版本化证据，重启后继续工作。默认使用 fake，团队模式需要显式打开，自动交付关闭。此前 [M2](reports/m2/verification.md) 的 Codex 单引擎实测已通过，Claude Code 真实验收继续保留。
 
@@ -133,4 +137,4 @@ pnpm agentctl export "$TICKET"
 
 `pnpm probe` 仅探测本机 CLI 版本、帮助及认证状态。可选的 `node scripts/probe-engines.mjs --live-codex` 会使用现有 Codex 登录发出真实请求，可能消耗额度并留下用于恢复验证的会话。探测仅使用临时目录和随机字符串，不读取项目内容。详见[能力矩阵](reports/m0/engine-capabilities.md)。
 
-后续工作按[实施计划](docs/SuperAgent_Implementation_Plan_v0.1.md)和[核心设计](docs/SuperAgent_Core_Extraction_Design_v0.1.md)推进。
+M0～M6 的[原实施计划](docs/archive/M0_M6_Implementation.md)和[核心抽取设计](docs/archive/Core_Extraction_Design.md)已归档。

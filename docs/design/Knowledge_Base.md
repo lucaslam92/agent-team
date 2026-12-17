@@ -2,7 +2,7 @@
 
 日期：2026-12-15
 状态：设计草案，待技术验证。
-关联：总体架构 V0.3、软件开发 Workflow V0.1、Skill 兼容 V0.1、OpenWiki 复用评估 V0.1。
+方案 A 的接入和验收见 [A6](A6_Rollout.md)。相关资料包括[软件开发工作流](Software_Development.md)、[Skill 兼容](Skill_Compatibility.md)和 [OpenWiki 复用初评](../archive/OpenWiki_Assessment.md)。
 
 ## 1. 定位与核心原则
 

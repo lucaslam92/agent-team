@@ -1,8 +1,10 @@
 # DeepSeek SuperAgent 定制能力与复用边界 V0.2
 
+> 历史资料 · 保留原评估和验收依据。当前方案见[文档导航](../README.md)。
+
 2026-12-14 · 本地版本 `8c32a9dc5d72c033816c6a8110b37f40cf94fba4` · 源码核对与独立 Core 冒烟测试
 
-本文补充[复用初评 V0.1](DeepSeek_SuperAgent_Reuse_Assessment_v0.1.md)，按[总体架构 V0.3](SuperAgent_Architecture_Draft_v0.3.md)和[软件开发工作流草案](SuperAgent_Software_Development_Workflow_Design_v0.1.md)评估。下文的源码路径相对 `dsh-superagent-prototype` 根目录。
+本文补充复用初评 V0.1（见 Git 历史），按[总体架构 V0.3](../Architecture.md)和[软件开发工作流草案](../design/Software_Development.md)评估。下文的源码路径相对 `dsh-superagent-prototype` 根目录。
 
 **选型建议**　单仓库研发助手可以直接定制上游。对于统一管理多个项目、可选 Codex 或 Claude Code、按任务组织团队的目标，优先复用 `src/core` 管理外层任务，把 DSH 作为可选执行环境进行验证。首轮验证聚焦两个仓库的事件隔离和一次外部执行的完整生命周期。现有证据足以支持独立验证 Core，尚不足以决定是否替换整个宿主。
 

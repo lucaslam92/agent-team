@@ -1,8 +1,10 @@
 # Super Agent 核心抽取与执行层详细设计 V0.1
 
-2026-12-15 · 设计提案 · 对应 [总体架构 V0.3](SuperAgent_Architecture_Draft_v0.3.md) 的 M0–M4
+> 历史资料 · 保留原评估和验收依据。当前方案见[文档导航](../README.md)。
 
-配套材料包括[实施计划与验收用例](SuperAgent_Implementation_Plan_v0.1.md)、[执行约束 SQL 草案](design/execution_constraints_v0.1.sql)、[本地复用评估](DeepSeek_SuperAgent_Customization_Assessment_v0.2.md)。本文的“上游”指 `dsh-superagent-prototype` 的 `8c32a9dc5d72c033816c6a8110b37f40cf94fba4`。所列接口、目录与默认值是拟实施方案，当前项目尚未实现。
+2026-12-15 · 设计提案 · 对应 [总体架构 V0.3](../Architecture.md) 的 M0–M4
+
+配套材料包括[实施计划与验收用例](M0_M6_Implementation.md)、[执行约束 SQL 草案](execution_constraints.sql)、[本地复用评估](DeepSeek_Customization.md)。本文的“上游”指 `dsh-superagent-prototype` 的 `8c32a9dc5d72c033816c6a8110b37f40cf94fba4`。所列接口、目录与默认值是拟实施方案，当前项目尚未实现。
 
 ## 1. 方案摘要
 
@@ -201,7 +203,7 @@ sequenceDiagram
 | 运行 | `run(runId)` 记录引擎、能力摘要、本地监督句柄、sessionRef、执行状态、用量与当前代次。`run_event(runId,eventId)` 去重；另存拒绝原因和时间 |
 | 证据与交付 | `artifact(digest)` 与独立的归属和访问记录，`verification` 绑定输入版本、提交集、验证人和规则摘要，`delivery` 绑定逻辑交付键及外部回执，`audit` 记录主体与原因 |
 
-[执行约束 SQL 草案](design/execution_constraints_v0.1.sql)专门演示绑定、执行身份、并行边界、去重和副作用领取，可在临时 SQLite 中独立验证。它只覆盖上述逻辑模型的一部分。表中的 Assignment 引用是 Core 的同步索引，不能从索引反向改写 Ticket。
+[执行约束 SQL 草案](execution_constraints.sql)专门演示绑定、执行身份、并行边界、去重和副作用领取，可在临时 SQLite 中独立验证。它只覆盖上述逻辑模型的一部分。表中的 Assignment 引用是 Core 的同步索引，不能从索引反向改写 Ticket。
 
 ### 4.3 Gateway 契约与身份校验
 
@@ -329,7 +331,7 @@ Worker 是每个 Ticket 的逻辑负责人。一次唤醒只读取目标、当�
 
 ### 5.3 开发工作流示例
 
-沿用[研发工作流 V0.1](SuperAgent_Software_Development_Workflow_Design_v0.1.md)。以“消息撤回后离线设备重连仍显示正确状态”为例，项目含 api 与 web 两个仓库。
+沿用[研发工作流 V0.1](../design/Software_Development.md)。以“消息撤回后离线设备重连仍显示正确状态”为例，项目含 api 与 web 两个仓库。
 
 | 任务 | 依赖与输出 | 调度或失败处理 |
 |---|---|---|
@@ -377,4 +379,4 @@ Worker 是每个 Ticket 的逻辑负责人。一次唤醒只读取目标、当�
 
 监控队列最老等待时间、未确认操作、取消延迟、被拒绝的过期回调、重试数、成本未知次数和验证失败原因。启动发现 schema 过新、数据锁冲突或恢复失败时进入只读诊断。迁移前暂停新派发，完成对账并使用一致性备份。恢复备份后必须核查备份时间之后的外部操作，不能按旧队列直接重放。
 
-M5 通过[环境与远程操作设计 V0.2](SuperAgent_Environment_Remote_Operations_Design_v0.2.md)接入已授权测试目标，沿用目标互斥、操作身份与结果对账。M6 增加项目知识索引和历史经验，检索继承项目权限。只有在 M4 验收通过且有实测瓶颈时才讨论分布式执行。
+M5 通过[环境与远程操作设计 V0.2](../design/Environment_Remote.md)接入已授权测试目标，沿用目标互斥、操作身份与结果对账。M6 增加项目知识索引和历史经验，检索继承项目权限。只有在 M4 验收通过且有实测瓶颈时才讨论分布式执行。
